@@ -2,7 +2,6 @@ using System.Collections.ObjectModel ;
 using System.Diagnostics.CodeAnalysis ;
 using System.Globalization ;
 using System.Reactive.Concurrency ;
-using System.Reactive.Linq ;
 using System.Text ;
 using System.Windows.Controls ;
 using System.Windows.Input ;
@@ -63,7 +62,7 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
     private readonly IUiDeskManager             _uiDeskManager ;
     private readonly UpdateAvailableViewModel   _updateAvailableViewModel ;
 
-    private IDisposable ? _advancedSubscription ;
+    private readonly DeskSettingsChangeHandler _settingsChangeHandler ;
 
     [ ObservableProperty ] private string _applicationTitle = "Idasen Desk" ;
 
@@ -71,12 +70,9 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
 
     [ ObservableProperty ] private ObservableCollection < object > _footerMenuItems = [] ;
 
-    private IDisposable ? _hotkeySubscription ;
-
     private bool _isActionInProgress ;
 
-    private          bool          _isInitialized ;
-    private          IDisposable ? _lockSubscription ;
+    private bool _isInitialized ;
 
     [ ObservableProperty ] private ObservableCollection < object > _menuItems = [] ;
 
@@ -350,6 +346,12 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
                                                            OnPropertyChanged ( nameof ( StatusBarSeverity ) ) ;
                                                        }
                                                    } ;
+
+        _settingsChangeHandler = new DeskSettingsChangeHandler ( _settingsChanges ,
+                                                                  _scheduler ,
+                                                                  _uiDeskManager ,
+                                                                  _logger ,
+                                                                  UpdateNavigationViewItemNames ) ;
     }
 
     /// <summary>
@@ -403,9 +405,7 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
         _notifyIcon = null ;
 
         await CastAndDispose ( _uiDeskManager ) ;
-        await CastAndDispose ( _advancedSubscription ) ;
-        await CastAndDispose ( _lockSubscription ) ;
-        await CastAndDispose ( _hotkeySubscription ) ;
+        _settingsChangeHandler.Dispose ( ) ;
 
         _statusBarInfoViewModel.Dispose ( ) ;
         _updateAvailableViewModel.Dispose ( ) ;
@@ -670,20 +670,7 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
 
         notifyIcon.Menu = _contextMenu ;
 
-        // ReSharper disable AsyncVoidLambda
-        _advancedSubscription = _settingsChanges.AdvancedSettingsChanged
-                                                .ObserveOn ( _scheduler )
-                                                .Subscribe ( async hasChanged =>
-                                                                 await OnAdvancedSettingsChanged ( hasChanged ) ) ;
-
-        _lockSubscription = _settingsChanges.LockSettingsChanged
-                                            .ObserveOn ( _scheduler )
-                                            .Subscribe ( async isLocked => await OnLockSettingsChanged ( isLocked ) ) ;
-
-        _hotkeySubscription = _settingsChanges.HeightSettingsChanged
-                                              .ObserveOn ( _scheduler )
-                                              .Subscribe ( _ => UpdateNavigationViewItemNames ( ) ) ;
-        // ReSharper restore AsyncVoidLambda
+        _settingsChangeHandler.Subscribe ( ) ;
 
         // Initialize navigation view items with current settings
         UpdateNavigationViewItemNames ( ) ;
@@ -817,46 +804,4 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
                         heightSettings.Custom2Name ) ;
     }
 
-    private async Task OnAdvancedSettingsChanged ( bool hasChanged )
-    {
-        try
-        {
-            _logger.Debug ( "{Method} hasChanged={HasChanged}" ,
-                            nameof ( OnAdvancedSettingsChanged ) ,
-                            hasChanged ) ;
-
-            // ReSharper disable once MethodSupportsCancellation
-            await Task.Delay ( 3000 )
-                      .ConfigureAwait ( false ) ;
-
-            await _uiDeskManager.DisconnectAsync ( ) ;
-
-            await _uiDeskManager.AutoConnectAsync ( ) ;
-        }
-        catch ( Exception e )
-        {
-            _logger.Error ( e ,
-                            "Failed  to reconnect after advanced settings change." ) ;
-        }
-    }
-
-    private async Task OnLockSettingsChanged ( bool isLocked )
-    {
-        try
-        {
-            _logger.Debug ( "{Method} isLocked={IsLocked}" ,
-                            nameof ( OnLockSettingsChanged ) ,
-                            isLocked ) ;
-
-            if ( isLocked )
-                await _uiDeskManager.MoveLockAsync ( ) ;
-            else
-                await _uiDeskManager.MoveUnlockAsync ( ) ;
-        }
-        catch ( Exception e )
-        {
-            _logger.Error ( e ,
-                            "Failed  to lock/unlock after locked settings change." ) ;
-        }
-    }
 }
