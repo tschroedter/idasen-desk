@@ -62,6 +62,7 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
     private readonly IUiDeskManager             _uiDeskManager ;
     private readonly UpdateAvailableViewModel   _updateAvailableViewModel ;
 
+    private readonly DeskActionCoordinator _actionCoordinator ;
     private readonly DeskSettingsChangeHandler _settingsChangeHandler ;
 
     [ ObservableProperty ] private string _applicationTitle = "Idasen Desk" ;
@@ -69,8 +70,6 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
     private ContextMenu ? _contextMenu ;
 
     [ ObservableProperty ] private ObservableCollection < object > _footerMenuItems = [] ;
-
-    private bool _isActionInProgress ;
 
     private bool _isInitialized ;
 
@@ -98,6 +97,7 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
         _scheduler                 = scheduler ;
         _settingsManager           = settingsManager ;
         _updateAvailableViewModel = updateAvailableViewModel ;
+        _actionCoordinator         = new DeskActionCoordinator ( _uiDeskManager ) ;
 
         var homeViewItem = new NavigationViewItem
         {
@@ -425,21 +425,18 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
     // Centralize repeated connection checks for CanExecute predicates
     private bool IsReady ( bool mustBeConnected )
     {
-        return ! _isActionInProgress                                                 &&
-               _uiDeskManager is { IsInitialize: true , IsConnected: var connected } &&
-               connected == mustBeConnected ;
+        return _actionCoordinator.IsReady ( mustBeConnected ) ;
     }
 
     // Centralized busy-guard execution on UI thread
     private void WithBusyGuard ( Func < Task > action )
     {
-        if ( _isActionInProgress || ! _uiDeskManager.IsInitialize ) return ;
+        if ( ! _actionCoordinator.TryBeginAction ( ) ) return ;
 
         Application.Current?.Dispatcher.InvokeAsync ( async ( ) =>
                                                       {
                                                           try
                                                           {
-                                                              _isActionInProgress = true ;
                                                               CommandManager.InvalidateRequerySuggested ( ) ;
                                                               await action ( ) ;
                                                           }
@@ -450,7 +447,7 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
                                                           }
                                                           finally
                                                           {
-                                                              _isActionInProgress = false ;
+                                                              _actionCoordinator.EndAction ( ) ;
                                                               CommandManager.InvalidateRequerySuggested ( ) ;
                                                           }
                                                       } ) ;
@@ -552,7 +549,7 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
     // Generic helper to show a confirmation and run an async action if confirmed
     private void ConfirmAndExecute ( string title , string content , string primaryButtonText , Func < Task > action )
     {
-        if ( _isActionInProgress || ! _uiDeskManager.IsInitialize ) return ;
+        if ( ! _actionCoordinator.CanStartAction ) return ;
 
         var uiMessageBox = new MessageBox
         {
