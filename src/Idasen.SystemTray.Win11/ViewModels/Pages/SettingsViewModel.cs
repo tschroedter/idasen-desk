@@ -1,7 +1,5 @@
-using System.ComponentModel ;
 using System.Diagnostics.CodeAnalysis ;
 using System.Reactive.Concurrency ;
-using System.Reactive.Linq ;
 using System.Reflection ;
 using Idasen.BluetoothLE.Linak.Control ;
 using Idasen.Launcher ;
@@ -23,12 +21,10 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
     private const string KeyNameAlt     = "Alt" ;
     private const string KeyNameControl = "Control" ;
 
-    private const           string                 KeyNameStanding    = "Standing" ;
-    private const           string                 KeyNameSeating     = "Seating" ;
-    private const           string                 KeyNameCustom1     = "Custom1" ;
-    private const           string                 KeyNameCustom2     = "Custom2" ;
-    private static readonly char [ ]               ModifierSeparators = [',' , ' '] ;
-    private readonly        IAvailableKeysProvider _availableKeysProvider ;
+    private readonly IAvailableKeysProvider _availableKeysProvider ;
+    private readonly SettingsValidationCoordinator _validationCoordinator ;
+    private readonly SettingsPersistenceCoordinator _persistenceCoordinator ;
+    private readonly SettingsResetCoordinator _resetCoordinator ;
 
     private readonly ILogger                  _logger ;
     private readonly IMainWindow              _mainWindow ;
@@ -36,18 +32,10 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
     private readonly ISettingsService         _settingsService ;
     private readonly IApplicationThemeManager _themeManager ;
 
-    private IDisposable ? _autoSaveSubscription ;
-
     private bool _disposed ;
 
     private bool _isInitialized ;
     private bool _isLoadingSettings ;
-
-    private bool _isUpdatingModifiers ;
-
-    private IDisposable ? _settingsSaved ;
-
-    private IDisposable ? _visibilitySubscription ;
 
     public SettingsViewModel (
         ILogger                  logger ,
@@ -63,6 +51,17 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
         _themeManager          = themeManager ;
         _mainWindow            = mainWindow ;
         _availableKeysProvider = availableKeysProvider ;
+        _validationCoordinator = new SettingsValidationCoordinator ( _settingsService.HeightValidator , _logger ) ;
+        _persistenceCoordinator = new SettingsPersistenceCoordinator ( _settingsService.Synchronizer ,
+                                                                       _settingsService.SettingsManager ,
+                                                                       _mainWindow ,
+                                                                       _scheduler ,
+                                                                       _logger ,
+                                                                       ( ) => _isLoadingSettings ) ;
+        _resetCoordinator = new SettingsResetCoordinator ( _settingsService.SettingsManager ,
+                                                          _logger ,
+                                                          LoadAndApplySettings ,
+                                                          isLoading => _isLoadingSettings = isLoading ) ;
 
         // Initialize properties with default values
         AppVersion                     = string.Empty ;
@@ -114,110 +113,74 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
 
     public bool StandingControl
     {
-        get => ContainsModifier ( StandingModifiers ,
-                                  KeyNameControl ) ;
-        set => UpdateModifier ( KeyNameStanding ,
-                                KeyNameControl ,
-                                value ) ;
+        get => HotkeyModifierController.Contains ( StandingModifiers , KeyNameControl ) ;
+        set => StandingModifiers = HotkeyModifierController.Update ( StandingModifiers , KeyNameControl , value ) ;
     }
 
     public bool StandingAlt
     {
-        get => ContainsModifier ( StandingModifiers ,
-                                  KeyNameAlt ) ;
-        set => UpdateModifier ( KeyNameStanding ,
-                                KeyNameAlt ,
-                                value ) ;
+        get => HotkeyModifierController.Contains ( StandingModifiers , KeyNameAlt ) ;
+        set => StandingModifiers = HotkeyModifierController.Update ( StandingModifiers , KeyNameAlt , value ) ;
     }
 
     public bool StandingShift
     {
-        get => ContainsModifier ( StandingModifiers ,
-                                  KeyNameShift ) ;
-        set => UpdateModifier ( KeyNameStanding ,
-                                KeyNameShift ,
-                                value ) ;
+        get => HotkeyModifierController.Contains ( StandingModifiers , KeyNameShift ) ;
+        set => StandingModifiers = HotkeyModifierController.Update ( StandingModifiers , KeyNameShift , value ) ;
     }
 
     public bool SeatingControl
     {
-        get => ContainsModifier ( SeatingModifiers ,
-                                  KeyNameControl ) ;
-        set => UpdateModifier ( KeyNameSeating ,
-                                KeyNameControl ,
-                                value ) ;
+        get => HotkeyModifierController.Contains ( SeatingModifiers , KeyNameControl ) ;
+        set => SeatingModifiers = HotkeyModifierController.Update ( SeatingModifiers , KeyNameControl , value ) ;
     }
 
     public bool SeatingAlt
     {
-        get => ContainsModifier ( SeatingModifiers ,
-                                  KeyNameAlt ) ;
-        set => UpdateModifier ( KeyNameSeating ,
-                                KeyNameAlt ,
-                                value ) ;
+        get => HotkeyModifierController.Contains ( SeatingModifiers , KeyNameAlt ) ;
+        set => SeatingModifiers = HotkeyModifierController.Update ( SeatingModifiers , KeyNameAlt , value ) ;
     }
 
     public bool SeatingShift
     {
-        get => ContainsModifier ( SeatingModifiers ,
-                                  KeyNameShift ) ;
-        set => UpdateModifier ( KeyNameSeating ,
-                                KeyNameShift ,
-                                value ) ;
+        get => HotkeyModifierController.Contains ( SeatingModifiers , KeyNameShift ) ;
+        set => SeatingModifiers = HotkeyModifierController.Update ( SeatingModifiers , KeyNameShift , value ) ;
     }
 
     public bool Custom1Control
     {
-        get => ContainsModifier ( Custom1Modifiers ,
-                                  KeyNameControl ) ;
-        set => UpdateModifier ( KeyNameCustom1 ,
-                                KeyNameControl ,
-                                value ) ;
+        get => HotkeyModifierController.Contains ( Custom1Modifiers , KeyNameControl ) ;
+        set => Custom1Modifiers = HotkeyModifierController.Update ( Custom1Modifiers , KeyNameControl , value ) ;
     }
 
     public bool Custom1Alt
     {
-        get => ContainsModifier ( Custom1Modifiers ,
-                                  KeyNameAlt ) ;
-        set => UpdateModifier ( KeyNameCustom1 ,
-                                KeyNameAlt ,
-                                value ) ;
+        get => HotkeyModifierController.Contains ( Custom1Modifiers , KeyNameAlt ) ;
+        set => Custom1Modifiers = HotkeyModifierController.Update ( Custom1Modifiers , KeyNameAlt , value ) ;
     }
 
     public bool Custom1Shift
     {
-        get => ContainsModifier ( Custom1Modifiers ,
-                                  KeyNameShift ) ;
-        set => UpdateModifier ( KeyNameCustom1 ,
-                                KeyNameShift ,
-                                value ) ;
+        get => HotkeyModifierController.Contains ( Custom1Modifiers , KeyNameShift ) ;
+        set => Custom1Modifiers = HotkeyModifierController.Update ( Custom1Modifiers , KeyNameShift , value ) ;
     }
 
     public bool Custom2Control
     {
-        get => ContainsModifier ( Custom2Modifiers ,
-                                  KeyNameControl ) ;
-        set => UpdateModifier ( KeyNameCustom2 ,
-                                KeyNameControl ,
-                                value ) ;
+        get => HotkeyModifierController.Contains ( Custom2Modifiers , KeyNameControl ) ;
+        set => Custom2Modifiers = HotkeyModifierController.Update ( Custom2Modifiers , KeyNameControl , value ) ;
     }
 
     public bool Custom2Alt
     {
-        get => ContainsModifier ( Custom2Modifiers ,
-                                  KeyNameAlt ) ;
-        set => UpdateModifier ( KeyNameCustom2 ,
-                                KeyNameAlt ,
-                                value ) ;
+        get => HotkeyModifierController.Contains ( Custom2Modifiers , KeyNameAlt ) ;
+        set => Custom2Modifiers = HotkeyModifierController.Update ( Custom2Modifiers , KeyNameAlt , value ) ;
     }
 
     public bool Custom2Shift
     {
-        get => ContainsModifier ( Custom2Modifiers ,
-                                  KeyNameShift ) ;
-        set => UpdateModifier ( KeyNameCustom2 ,
-                                KeyNameShift ,
-                                value ) ;
+        get => HotkeyModifierController.Contains ( Custom2Modifiers , KeyNameShift ) ;
+        set => Custom2Modifiers = HotkeyModifierController.Update ( Custom2Modifiers , KeyNameShift , value ) ;
     }
 
 
@@ -293,145 +256,44 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
         GC.SuppressFinalize ( this ) ;
     }
 
-    private void UpdateModifier ( string hotkeyName , string modifier , bool add )
-    {
-        if ( _isUpdatingModifiers )
-            return ;
-
-        _isUpdatingModifiers = true ;
-
-        try
-        {
-            var currentModifiers = hotkeyName switch
-                                   {
-                                       "Standing" => StandingModifiers ,
-                                       "Seating"  => SeatingModifiers ,
-                                       "Custom1"  => Custom1Modifiers ,
-                                       "Custom2"  => Custom2Modifiers ,
-                                       _          => string.Empty
-                                   } ;
-
-            var modifiers = ParseModifiers ( currentModifiers ) ;
-
-            if ( add )
-            {
-                if ( ! modifiers.Contains ( modifier ) )
-                    modifiers.Add ( modifier ) ;
-            }
-            else
-            {
-                modifiers.Remove ( modifier ) ;
-            }
-
-            var newValue = string.Join ( ", " ,
-                                         modifiers ) ;
-
-            switch ( hotkeyName )
-            {
-                case "Standing" :
-                    StandingModifiers = newValue ;
-                    break ;
-                case "Seating" :
-                    SeatingModifiers = newValue ;
-                    break ;
-                case "Custom1" :
-                    Custom1Modifiers = newValue ;
-                    break ;
-                case "Custom2" :
-                    Custom2Modifiers = newValue ;
-                    break ;
-            }
-        }
-        finally
-        {
-            _isUpdatingModifiers = false ;
-        }
-    }
-
-    private static bool ContainsModifier ( string modifierString , string modifier )
-    {
-        if ( string.IsNullOrWhiteSpace ( modifierString ) )
-            return false ;
-
-        return ParseModifiers ( modifierString )
-           .Any ( parsedModifier => string.Equals ( parsedModifier ,
-                                                    modifier ,
-                                                    StringComparison.OrdinalIgnoreCase ) ) ;
-    }
-
-    private static List < string > ParseModifiers ( string modifierString )
-    {
-        if ( string.IsNullOrWhiteSpace ( modifierString ) )
-            return [] ;
-
-        return
-        [
-            .. modifierString
-              .Split ( ModifierSeparators ,
-                       StringSplitOptions.RemoveEmptyEntries )
-              .Select ( s => s.Trim ( ) )
-              .Where ( s => ! string.IsNullOrEmpty ( s ) )
-        ] ;
-    }
-
-    [ SuppressMessage ( "Minor Code Smell" ,
-                        "S1192:String literals should not be duplicated" ,
-                        Justification = "Log message template" ) ]
     partial void OnStandingModifiersChanged ( string value )
     {
-        if ( _isUpdatingModifiers ) return ;
-
-        _logger.Debug ( "value = {Value}" ,
-                        value ) ;
-
-        OnPropertyChanged ( nameof ( StandingControl ) ) ;
-        OnPropertyChanged ( nameof ( StandingAlt ) ) ;
-        OnPropertyChanged ( nameof ( StandingShift ) ) ;
+        NotifyModifierProperties ( value ,
+                                  nameof ( StandingControl ) ,
+                                  nameof ( StandingAlt ) ,
+                                  nameof ( StandingShift ) ) ;
     }
 
-    [ SuppressMessage ( "Minor Code Smell" ,
-                        "S1192:String literals should not be duplicated" ,
-                        Justification = "Log message template" ) ]
     partial void OnSeatingModifiersChanged ( string value )
     {
-        if ( _isUpdatingModifiers ) return ;
-
-        _logger.Debug ( "value = {Value}" ,
-                        value ) ;
-
-        OnPropertyChanged ( nameof ( SeatingControl ) ) ;
-        OnPropertyChanged ( nameof ( SeatingAlt ) ) ;
-        OnPropertyChanged ( nameof ( SeatingShift ) ) ;
+        NotifyModifierProperties ( value ,
+                                  nameof ( SeatingControl ) ,
+                                  nameof ( SeatingAlt ) ,
+                                  nameof ( SeatingShift ) ) ;
     }
 
-    [ SuppressMessage ( "Minor Code Smell" ,
-                        "S1192:String literals should not be duplicated" ,
-                        Justification = "Log message template" ) ]
     partial void OnCustom1ModifiersChanged ( string value )
     {
-        if ( _isUpdatingModifiers ) return ;
-
-        _logger.Debug ( "value = {Value}" ,
-                        value ) ;
-
-        OnPropertyChanged ( nameof ( Custom1Control ) ) ;
-        OnPropertyChanged ( nameof ( Custom1Alt ) ) ;
-        OnPropertyChanged ( nameof ( Custom1Shift ) ) ;
+        NotifyModifierProperties ( value ,
+                                  nameof ( Custom1Control ) ,
+                                  nameof ( Custom1Alt ) ,
+                                  nameof ( Custom1Shift ) ) ;
     }
 
-    [ SuppressMessage ( "Minor Code Smell" ,
-                        "S1192:String literals should not be duplicated" ,
-                        Justification = "Log message template" ) ]
     partial void OnCustom2ModifiersChanged ( string value )
     {
-        if ( _isUpdatingModifiers ) return ;
+        NotifyModifierProperties ( value ,
+                                  nameof ( Custom2Control ) ,
+                                  nameof ( Custom2Alt ) ,
+                                  nameof ( Custom2Shift ) ) ;
+    }
 
-        _logger.Debug ( "value = {Value}" ,
-                        value ) ;
+    private void NotifyModifierProperties ( string value , params string [ ] propertyNames )
+    {
+        _logger.Debug ( "Hotkey modifiers changed: {Value}" , value ) ;
 
-        OnPropertyChanged ( nameof ( Custom2Control ) ) ;
-        OnPropertyChanged ( nameof ( Custom2Alt ) ) ;
-        OnPropertyChanged ( nameof ( Custom2Shift ) ) ;
+        foreach ( var propertyName in propertyNames )
+            OnPropertyChanged ( propertyName ) ;
     }
 
     protected virtual void Dispose ( bool disposing )
@@ -440,22 +302,7 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
             return ;
 
         if ( disposing )
-        {
-            if ( _settingsSaved is not null )
-            {
-                _settingsSaved.Dispose ( ) ;
-                _settingsSaved = null ;
-            }
-
-            if ( _autoSaveSubscription is not null )
-            {
-                _autoSaveSubscription.Dispose ( ) ;
-                _autoSaveSubscription = null ;
-            }
-
-            _visibilitySubscription?.Dispose ( ) ;
-            _visibilitySubscription = null ;
-        }
+            _persistenceCoordinator.Dispose ( ) ;
 
         _disposed = true ;
     }
@@ -464,22 +311,19 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
     {
         _isLoadingSettings = true ;
 
-        await LoadAndApplySettings ( token ) ;
+        try
+        {
+            await LoadAndApplySettings ( token ) ;
 
-        SettingsFileFullPath = _settingsService.SettingsManager.SettingsFileName ;
-        LogFolderPath        = LoggingFile.Path ;
+            SettingsFileFullPath = _settingsService.SettingsManager.SettingsFileName ;
+            LogFolderPath        = LoggingFile.Path ;
 
-        _settingsSaved = _settingsService.SettingsManager.SettingsSaved
-                                         .ObserveOn ( _scheduler )
-                                         .Subscribe ( OnSettingsSaved ) ;
-
-        // Start auto-save after load
-        SetupAutoSave ( ) ;
-
-        // Subscribe to main window visibility changes
-        SubscribeToMainWindowVisibility ( ) ;
-
-        _isLoadingSettings = false ;
+            _persistenceCoordinator.Start ( this , this ) ;
+        }
+        finally
+        {
+            _isLoadingSettings = false ;
+        }
     }
 
     private async Task LoadAndApplySettings ( CancellationToken token )
@@ -488,49 +332,6 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
                                                                 token ) ;
 
         await _themeManager.ApplyAsync ( CurrentTheme ) ;
-    }
-
-    private void SetupAutoSave ( )
-    {
-        _autoSaveSubscription?.Dispose ( ) ;
-
-        // Observe property changes from INotifyPropertyChanged, debounce and persist settings
-        _autoSaveSubscription = Observable
-                               .FromEventPattern < PropertyChangedEventHandler ,
-                                    PropertyChangedEventArgs > ( h => ( ( INotifyPropertyChanged )this )
-                                                                     .PropertyChanged += h ,
-                                                                 h => ( ( INotifyPropertyChanged )this )
-                                                                     .PropertyChanged -= h )
-                               .Where ( _ => ! _isLoadingSettings )
-                               .Throttle ( TimeSpan.FromMilliseconds ( AppConfiguration.Timeouts
-                                                                                       .SettingsAutoSaveThrottleMilliseconds ) ,
-                                           _scheduler )
-                               .Select ( _ => Observable.FromAsync ( cancellationToken =>
-                                                                         _settingsService.Synchronizer
-                                                                                         .StoreSettingsAsync ( this ,
-                                                                                                               cancellationToken ) ) )
-                               .Switch ( )
-                               .Subscribe ( _ => { } ,
-                                            ex => _logger.Error ( ex ,
-                                                                  "Failed to auto-save settings" ) ) ;
-    }
-
-    private void OnSettingsSaved ( ISettings settings )
-    {
-        // Always marshal back to the main application dispatcher to update bindable properties
-        var appDispatcher = Application.Current?.Dispatcher ;
-
-        if ( appDispatcher != null &&
-             ! appDispatcher.CheckAccess ( ) )
-        {
-            _logger.Debug ( "Dispatching call on UI thread" ) ;
-
-            appDispatcher.BeginInvoke ( new Action ( ( ) => OnSettingsSaved ( settings ) ) ) ;
-
-            return ;
-        }
-
-        LastKnownDeskHeight = settings.HeightSettings.LastKnownDeskHeight ;
     }
 
     private async Task InitializeViewModelAsync ( )
@@ -554,220 +355,61 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
     }
 
     [ RelayCommand ]
-    internal async Task OnResetSettings ( )
+    internal Task OnResetSettings ( )
     {
-        try
+        return _resetCoordinator.ResetAsync ( ConfirmResetAsync ) ;
+    }
+
+    private async Task < bool > ConfirmResetAsync ( )
+    {
+        var dispatcher = Application.Current?.Dispatcher ;
+        if ( dispatcher is null )
+            return true ;
+
+        var uiMessageBox = new UiMessageBox
         {
-            // Confirm with the user (only if we have a UI dispatcher; in tests we proceed without the dialog)
-            var dispatcher = Application.Current?.Dispatcher ;
+            Title             = "Reset settings?" ,
+            Content           = "Do you want to reset all settings to their default values?" ,
+            PrimaryButtonText = "Reset" ,
+            CloseButtonText   = "Cancel"
+        } ;
 
-            if ( dispatcher != null )
-            {
-                var uiMessageBox = new UiMessageBox
-                {
-                    Title             = "Reset settings?" ,
-                    Content           = "Do you want to reset all settings to their default values?" ,
-                    PrimaryButtonText = "Reset" ,
-                    CloseButtonText   = "Cancel"
-                } ;
+        var result = dispatcher.CheckAccess ( )
+                         ? await uiMessageBox.ShowDialogAsync ( )
+                         : await dispatcher.Invoke ( ( ) => uiMessageBox.ShowDialogAsync ( ) ) ;
 
-                UiMessageBoxResult result ;
-
-                if ( dispatcher.CheckAccess ( ) )
-                {
-                    result = await uiMessageBox.ShowDialogAsync ( ) ;
-                }
-                else
-                {
-                    var showTask = dispatcher.Invoke ( ( ) => uiMessageBox.ShowDialogAsync ( ) ) ;
-
-                    result = await showTask ;
-                }
-
-                if ( result != UiMessageBoxResult.Primary )
-                    return ;
-            }
-
-            _isLoadingSettings = true ;
-
-            await _settingsService.SettingsManager.ResetSettingsAsync ( CancellationToken.None ) ;
-
-            await LoadAndApplySettings ( CancellationToken.None ) ;
-        }
-        catch ( Exception ex )
-        {
-            _logger.Error ( ex ,
-                            "Failed to reset settings" ) ;
-        }
-        finally
-        {
-            _isLoadingSettings = false ;
-        }
-
-        // No extra save here; reset already persisted defaults
+        return result == UiMessageBoxResult.Primary ;
     }
 
-    private void SubscribeToMainWindowVisibility ( )
-    {
-        if ( _visibilitySubscription != null )
-        {
-            _logger.Warning ( "Visibility subscription already exists. Skipping duplicate subscription." ) ;
-            return ;
-        }
+    partial void OnMinHeightChanged ( uint value ) =>
+        _validationCoordinator.ValidateMinMax ( _isLoadingSettings , value , MaxHeight ) ;
 
-        // Subscribe to VisibilityChanged
-        _visibilitySubscription = _mainWindow.VisibilityChanged
-                                             .Where ( visibility => visibility != Visibility.Visible )
-                                             .Subscribe ( async void ( _ ) =>
-                                                          {
-                                                              try
-                                                              {
-                                                                  _logger
-                                                                     .Debug ( "Window hidden, storing settings automatically" ) ;
-                                                                  await _settingsService.Synchronizer
-                                                                                        .StoreSettingsAsync ( this ,
-                                                                                                              CancellationToken
-                                                                                                                 .None ) ;
-                                                              }
-                                                              catch ( OperationCanceledException ex )
-                                                              {
-                                                                  _logger.Information ( ex ,
-                                                                                        "Settings save operation was cancelled during visibility change" ) ;
-                                                              }
-                                                              catch ( InvalidOperationException ex )
-                                                              {
-                                                                  _logger.Error ( ex ,
-                                                                                  "Invalid operation while saving settings on visibility change" ) ;
-                                                              }
-                                                              catch ( Exception ex )
-                                                              {
-                                                                  _logger.Error ( ex ,
-                                                                                  "Failed to save settings when visibility changed" ) ;
-                                                              }
-                                                          } ) ;
-    }
+    partial void OnMaxHeightChanged ( uint value ) =>
+        _validationCoordinator.ValidateMinMax ( _isLoadingSettings , MinHeight , value ) ;
 
-    // Validation hooks - called automatically when properties change
-    partial void OnMinHeightChanged ( uint value )
-    {
-        if ( _isLoadingSettings ) return ;
+    partial void OnStandingChanged ( uint value ) =>
+        _validationCoordinator.ValidateHeight ( _isLoadingSettings , value , MinHeight , MaxHeight , "standing" ) ;
 
-        var result = _settingsService.HeightValidator.ValidateMinMaxConstraints ( value ,
-                                                                                  MaxHeight ) ;
-        if ( ! result.IsValid )
-            _logger.Warning ( "Invalid min/max constraints: {Errors}" ,
-                              string.Join ( ", " ,
-                                            result.Errors ) ) ;
-        // Note: We log but don't block - allows temporary invalid states during editing
-    }
+    partial void OnSeatingChanged ( uint value ) =>
+        _validationCoordinator.ValidateHeight ( _isLoadingSettings , value , MinHeight , MaxHeight , "seating" ) ;
 
-    partial void OnMaxHeightChanged ( uint value )
-    {
-        if ( _isLoadingSettings ) return ;
+    partial void OnCustom1Changed ( uint value ) =>
+        _validationCoordinator.ValidateHeight ( _isLoadingSettings , value , MinHeight , MaxHeight , "custom 1" ) ;
 
-        var result = _settingsService.HeightValidator.ValidateMinMaxConstraints ( MinHeight ,
-                                                                                  value ) ;
-        if ( ! result.IsValid )
-            _logger.Warning ( "Invalid min/max constraints: {Errors}" ,
-                              string.Join ( ", " ,
-                                            result.Errors ) ) ;
-    }
+    partial void OnCustom2Changed ( uint value ) =>
+        _validationCoordinator.ValidateHeight ( _isLoadingSettings , value , MinHeight , MaxHeight , "custom 2" ) ;
 
-    partial void OnStandingChanged ( uint value )
-    {
-        if ( _isLoadingSettings ) return ;
+    partial void OnStandingNameChanged ( string value ) =>
+        _validationCoordinator.ValidatePresetName ( _isLoadingSettings , value , "standing" ) ;
 
-        var result = _settingsService.HeightValidator.ValidateHeight ( value ,
-                                                                       MinHeight ,
-                                                                       MaxHeight ) ;
-        if ( ! result.IsValid )
-            _logger.Warning ( "Invalid standing height: {Errors}" ,
-                              string.Join ( ", " ,
-                                            result.Errors ) ) ;
-    }
+    partial void OnSeatingNameChanged ( string value ) =>
+        _validationCoordinator.ValidatePresetName ( _isLoadingSettings , value , "seating" ) ;
 
-    partial void OnSeatingChanged ( uint value )
-    {
-        if ( _isLoadingSettings ) return ;
+    partial void OnCustom1NameChanged ( string value ) =>
+        _validationCoordinator.ValidatePresetName ( _isLoadingSettings , value , "custom 1" ) ;
 
-        var result = _settingsService.HeightValidator.ValidateHeight ( value ,
-                                                                       MinHeight ,
-                                                                       MaxHeight ) ;
-        if ( ! result.IsValid )
-            _logger.Warning ( "Invalid seating height: {Errors}" ,
-                              string.Join ( ", " ,
-                                            result.Errors ) ) ;
-    }
-
-    partial void OnCustom1Changed ( uint value )
-    {
-        if ( _isLoadingSettings ) return ;
-
-        var result = _settingsService.HeightValidator.ValidateHeight ( value ,
-                                                                       MinHeight ,
-                                                                       MaxHeight ) ;
-        if ( ! result.IsValid )
-            _logger.Warning ( "Invalid custom 1 height: {Errors}" ,
-                              string.Join ( ", " ,
-                                            result.Errors ) ) ;
-    }
-
-    partial void OnCustom2Changed ( uint value )
-    {
-        if ( _isLoadingSettings ) return ;
-
-        var result = _settingsService.HeightValidator.ValidateHeight ( value ,
-                                                                       MinHeight ,
-                                                                       MaxHeight ) ;
-        if ( ! result.IsValid )
-            _logger.Warning ( "Invalid custom 2 height: {Errors}" ,
-                              string.Join ( ", " ,
-                                            result.Errors ) ) ;
-    }
-
-    partial void OnStandingNameChanged ( string value )
-    {
-        if ( _isLoadingSettings ) return ;
-
-        var result = _settingsService.HeightValidator.ValidatePresetName ( value ) ;
-        if ( ! result.IsValid )
-            _logger.Warning ( "Invalid standing preset name: {Errors}" ,
-                              string.Join ( ", " ,
-                                            result.Errors ) ) ;
-    }
-
-    partial void OnSeatingNameChanged ( string value )
-    {
-        if ( _isLoadingSettings ) return ;
-
-        var result = _settingsService.HeightValidator.ValidatePresetName ( value ) ;
-        if ( ! result.IsValid )
-            _logger.Warning ( "Invalid seating preset name: {Errors}" ,
-                              string.Join ( ", " ,
-                                            result.Errors ) ) ;
-    }
-
-    partial void OnCustom1NameChanged ( string value )
-    {
-        if ( _isLoadingSettings ) return ;
-
-        var result = _settingsService.HeightValidator.ValidatePresetName ( value ) ;
-        if ( ! result.IsValid )
-            _logger.Warning ( "Invalid custom 1 preset name: {Errors}" ,
-                              string.Join ( ", " ,
-                                            result.Errors ) ) ;
-    }
-
-    partial void OnCustom2NameChanged ( string value )
-    {
-        if ( _isLoadingSettings ) return ;
-
-        var result = _settingsService.HeightValidator.ValidatePresetName ( value ) ;
-        if ( ! result.IsValid )
-            _logger.Warning ( "Invalid custom 2 preset name: {Errors}" ,
-                              string.Join ( ", " ,
-                                            result.Errors ) ) ;
-    }
+    partial void OnCustom2NameChanged ( string value ) =>
+        _validationCoordinator.ValidatePresetName ( _isLoadingSettings , value , "custom 2" ) ;
 
     /// <summary>
     ///     Validates all settings before saving to ensure consistency.
@@ -775,11 +417,6 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
     /// <returns>Validation result with any errors.</returns>
     public ValidationResult ValidateAllSettings ( )
     {
-        return _settingsService.HeightValidator.ValidateAllHeights ( Standing ,
-                                                                     Seating ,
-                                                                     Custom1 ,
-                                                                     Custom2 ,
-                                                                     MinHeight ,
-                                                                     MaxHeight ) ;
+        return _validationCoordinator.ValidateAll ( this ) ;
     }
 }

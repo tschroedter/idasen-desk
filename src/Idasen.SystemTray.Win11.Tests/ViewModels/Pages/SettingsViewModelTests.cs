@@ -243,18 +243,12 @@ public sealed class SettingsViewModelTests
     }
 
     [ Fact ]
-    public async Task SubscribeToMainWindowVisibility_ShouldNotDuplicate_Subscription ( )
+    public async Task InitializeAsync_MultipleCalls_DoNotDuplicateVisibilitySubscription ( )
     {
         // Arrange
         var vm = CreateSut ( ) ;
         await vm.InitializeAsync ( CancellationToken.None ) ;
-
-        // Try to invoke subscription again via reflection
-        var method = typeof ( SettingsViewModel ).GetMethod ( "SubscribeToMainWindowVisibility" ,
-                                                              BindingFlags.Instance | BindingFlags.NonPublic ) ;
-        method.Should ( ).NotBeNull ( ) ;
-        method.Invoke ( vm ,
-                        null ) ;
+        await vm.InitializeAsync ( CancellationToken.None ) ;
 
         // Act: push a single non-visible event
         _visibilityChanges.OnNext ( Visibility.Collapsed ) ;
