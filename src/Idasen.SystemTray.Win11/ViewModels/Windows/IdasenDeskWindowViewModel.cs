@@ -21,12 +21,9 @@ namespace Idasen.SystemTray.Win11.ViewModels.Windows ;
 [ ExcludeFromCodeCoverage ]
 public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDisposable
 {
-    private const string DisconnectLiteral                  = "Disconnect" ;
-    private const string DoubleClickToMoveTheDeskToPosition = "Double-Click to move the desk to the {0} position." ;
+    private const string DisconnectLiteral = "Disconnect" ;
     private const string DoYouWantToMoveTheDeskIntoPosition = "Do you want to move the desk into the {0} position?" ;
 
-    private static readonly CompositeFormat DoubleClickToMoveTheDeskToPositionFormat =
-        CompositeFormat.Parse ( DoubleClickToMoveTheDeskToPosition ) ;
 
     private static readonly CompositeFormat DoYouWantToMoveTheDeskIntoPositionFormat =
         CompositeFormat.Parse ( DoYouWantToMoveTheDeskIntoPosition ) ;
@@ -63,6 +60,7 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
     private readonly UpdateAvailableViewModel   _updateAvailableViewModel ;
 
     private readonly DeskActionCoordinator _actionCoordinator ;
+    private readonly DeskNavigationMenu _navigationMenu ;
     private readonly DeskSettingsChangeHandler _settingsChangeHandler ;
 
     [ ObservableProperty ] private string _applicationTitle = "Idasen Desk" ;
@@ -99,133 +97,30 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
         _updateAvailableViewModel = updateAvailableViewModel ;
         _actionCoordinator         = new DeskActionCoordinator ( _uiDeskManager ) ;
 
-        var homeViewItem = new NavigationViewItem
-        {
-            Content        = "Home" ,
-            Icon           = new SymbolIcon { Symbol = SymbolRegular.Home20 } ,
-            TargetPageType = typeof ( HomePage )
-        } ;
+        _navigationMenu = new DeskNavigationMenu (
+            _settingsManager ,
+            OnClickSitViewItem ,
+            OnClickStandViewItem ,
+            OnClickCustom1ViewItem ,
+            OnClickCustom2ViewItem ,
+            OnClickStopViewItem ,
+            OnClickConnectViewItem ,
+            OnClickDisconnectViewItem ,
+            OnClickCloseViewItem ,
+            OnClickExit ) ;
 
-        var positionSitName = _settingsManager.CurrentSettings.HeightSettings.SeatingName ;
+        _sitViewItem = _navigationMenu.SitViewItem ;
+        _standViewItem = _navigationMenu.StandViewItem ;
+        _custom1ViewItem = _navigationMenu.Custom1ViewItem ;
+        _custom2ViewItem = _navigationMenu.Custom2ViewItem ;
+        _stopViewItem = _navigationMenu.StopViewItem ;
+        _connectViewItem = _navigationMenu.ConnectViewItem ;
+        _disconnectViewItem = _navigationMenu.DisconnectViewItem ;
+        _closeWindowViewItem = _navigationMenu.CloseWindowViewItem ;
+        _exitViewItem = _navigationMenu.ExitViewItem ;
 
-        _sitViewItem = new NavigationViewItem
-        {
-            Content        = positionSitName ,
-            Icon           = new SymbolIcon { Symbol = SymbolRegular.ArrowCircleDown24 } ,
-            TargetPageType = typeof ( SettingsPage ) ,
-            ToolTip = string.Format ( CultureInfo.InvariantCulture ,
-                                      DoubleClickToMoveTheDeskToPositionFormat ,
-                                      positionSitName )
-        } ;
-        _sitViewItem.MouseDoubleClick += OnClickSitViewItem ;
-
-        var positionStandName = _settingsManager.CurrentSettings.HeightSettings.StandingName ;
-
-        _standViewItem = new NavigationViewItem
-        {
-            Content        = positionStandName ,
-            Icon           = new SymbolIcon { Symbol = SymbolRegular.ArrowCircleUp24 } ,
-            TargetPageType = typeof ( SettingsPage ) ,
-            ToolTip = string.Format ( CultureInfo.InvariantCulture ,
-                                      DoubleClickToMoveTheDeskToPositionFormat ,
-                                      positionStandName )
-        } ;
-        _standViewItem.MouseDoubleClick += OnClickStandViewItem ;
-
-        var positionCustom1Name = _settingsManager.CurrentSettings.HeightSettings.Custom1Name ;
-
-        _custom1ViewItem = new NavigationViewItem
-        {
-            Content        = positionCustom1Name ,
-            Icon           = new SymbolIcon { Symbol = SymbolRegular.ArrowCircleLeft24 } ,
-            TargetPageType = typeof ( SettingsPage ) ,
-            ToolTip = string.Format ( CultureInfo.InvariantCulture ,
-                                      DoubleClickToMoveTheDeskToPositionFormat ,
-                                      positionCustom1Name )
-        } ;
-        _custom1ViewItem.MouseDoubleClick += OnClickCustom1ViewItem ;
-
-        var positionCustom2Name = _settingsManager.CurrentSettings.HeightSettings.Custom2Name ;
-
-        _custom2ViewItem = new NavigationViewItem
-        {
-            Content        = positionCustom2Name ,
-            Icon           = new SymbolIcon { Symbol = SymbolRegular.ArrowCircleRight24 } ,
-            TargetPageType = typeof ( SettingsPage ) ,
-            ToolTip = string.Format ( CultureInfo.InvariantCulture ,
-                                      DoubleClickToMoveTheDeskToPositionFormat ,
-                                      positionCustom2Name )
-        } ;
-        _custom2ViewItem.MouseDoubleClick += OnClickCustom2ViewItem ;
-
-        _connectViewItem = new NavigationViewItem
-        {
-            Content        = "Connect" ,
-            Icon           = new SymbolIcon { Symbol = SymbolRegular.PlugConnected24 } ,
-            TargetPageType = typeof ( StatusPage ) ,
-            ToolTip        = "Double-Click to connect to desk."
-        } ;
-        _connectViewItem.MouseDoubleClick += OnClickConnectViewItem ;
-
-        _disconnectViewItem = new NavigationViewItem
-        {
-            Content        = DisconnectLiteral ,
-            Icon           = new SymbolIcon { Symbol = SymbolRegular.PlugDisconnected24 } ,
-            TargetPageType = typeof ( StatusPage ) ,
-            ToolTip        = "Double-Click to disconnect desk."
-        } ;
-        _disconnectViewItem.MouseDoubleClick += OnClickDisconnectViewItem ;
-
-        _closeWindowViewItem = new NavigationViewItem
-        {
-            Content        = "Hide" ,
-            Icon           = new SymbolIcon { Symbol = SymbolRegular.SlideHide24 } ,
-            TargetPageType = typeof ( StatusPage ) ,
-            ToolTip        = "Double-Click to close this window."
-        } ;
-        _closeWindowViewItem.MouseDoubleClick += OnClickCloseViewItem ;
-
-        var settingsViewItem = new NavigationViewItem
-        {
-            Content        = "Settings" ,
-            Icon           = new SymbolIcon { Symbol = SymbolRegular.Settings24 } ,
-            TargetPageType = typeof ( SettingsPage ) ,
-            ToolTip        = "Double-Click to see settings."
-        } ;
-
-        _stopViewItem = new NavigationViewItem
-        {
-            Content        = "Stop" ,
-            Icon           = new SymbolIcon { Symbol = SymbolRegular.Stop24 } ,
-            TargetPageType = typeof ( StatusPage ) ,
-            ToolTip        = "Double-Click to stop the desk when moving."
-        } ;
-        _stopViewItem.MouseDoubleClick += OnClickStopViewItem ;
-
-        _exitViewItem = new NavigationViewItem
-        {
-            Content        = "Exit" ,
-            Icon           = new SymbolIcon { Symbol = SymbolRegular.CallInbound24 } ,
-            TargetPageType = typeof ( StatusPage ) ,
-            ToolTip        = "Double-Click to exit the application."
-        } ;
-        _exitViewItem.MouseDoubleClick += OnClickExit ;
-
-        _menuItems.Add ( homeViewItem ) ;
-        _menuItems.Add ( settingsViewItem ) ;
-        _menuItems.Add ( new CustomSeparatorMenuItem ( ) ) ;
-        _menuItems.Add ( _standViewItem ) ;
-        _menuItems.Add ( _sitViewItem ) ;
-        _menuItems.Add ( _custom1ViewItem ) ;
-        _menuItems.Add ( _custom2ViewItem ) ;
-        _menuItems.Add ( _stopViewItem ) ;
-        _menuItems.Add ( new CustomSeparatorMenuItem ( ) ) ;
-        _menuItems.Add ( _connectViewItem ) ;
-        _menuItems.Add ( _disconnectViewItem ) ;
-        _menuItems.Add ( new CustomSeparatorMenuItem ( ) ) ;
-        _menuItems.Add ( _closeWindowViewItem ) ;
-
-        _footerMenuItems.Add ( _exitViewItem ) ;
+        _menuItems = _navigationMenu.MenuItems ;
+        _footerMenuItems = _navigationMenu.FooterMenuItems ;
 
         // Cache commands
         // ReSharper disable AsyncVoidLambda
@@ -370,24 +265,7 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
     {
         _logger.Information ( "Disposing..." ) ;
 
-        if ( _sitViewItem != null )
-            _sitViewItem.MouseDoubleClick -= OnClickSitViewItem ;
-        if ( _standViewItem != null )
-            _standViewItem.MouseDoubleClick -= OnClickStandViewItem ;
-        if ( _custom1ViewItem != null )
-            _custom1ViewItem.MouseDoubleClick -= OnClickCustom1ViewItem ;
-        if ( _custom2ViewItem != null )
-            _custom2ViewItem.MouseDoubleClick -= OnClickCustom2ViewItem ;
-        if ( _stopViewItem != null )
-            _stopViewItem.MouseDoubleClick -= OnClickStopViewItem ;
-        if ( _connectViewItem != null )
-            _connectViewItem.MouseDoubleClick -= OnClickConnectViewItem ;
-        if ( _disconnectViewItem != null )
-            _disconnectViewItem.MouseDoubleClick -= OnClickDisconnectViewItem ;
-        if ( _closeWindowViewItem != null )
-            _closeWindowViewItem.MouseDoubleClick -= OnClickCloseViewItem ;
-        if ( _exitViewItem != null )
-            _exitViewItem.MouseDoubleClick -= OnClickExit ;
+        _navigationMenu.Dispose ( ) ;
 
         if ( _contextMenu != null )
         {
@@ -720,15 +598,7 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
                                           ? Visibility.Visible
                                           : Visibility.Collapsed ;
 
-        // Update navigation view items with custom names
-        if ( _standViewItem != null )
-            _standViewItem.Content = heightSettings.StandingName ;
-        if ( _sitViewItem != null )
-            _sitViewItem.Content = heightSettings.SeatingName ;
-        if ( _custom1ViewItem != null )
-            _custom1ViewItem.Content = heightSettings.Custom1Name ;
-        if ( _custom2ViewItem != null )
-            _custom2ViewItem.Content = heightSettings.Custom2Name ;
+        _navigationMenu.UpdateNames ( ) ;
 
         _menuItemStop.Visibility = _settingsManager.CurrentSettings.DeviceSettings.StopIsVisibleInContextMenu
                                        ? Visibility.Visible
@@ -751,54 +621,16 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
     {
         _logger.Debug ( "Updating navigation view item names." ) ;
 
-        // Ensure we're on the UI thread
         if ( Application.Current?.Dispatcher != null &&
              ! Application.Current.Dispatcher.CheckAccess ( ) )
         {
             Application.Current.Dispatcher.Invoke ( UpdateNavigationViewItemNames ) ;
-
             return ;
         }
 
-        var heightSettings = _settingsManager.CurrentSettings.HeightSettings ;
+        _navigationMenu.UpdateNames ( ) ;
 
-        if ( _standViewItem != null )
-        {
-            _standViewItem.Content = heightSettings.StandingName ;
-            _standViewItem.ToolTip = string.Format ( CultureInfo.InvariantCulture ,
-                                                     DoubleClickToMoveTheDeskToPositionFormat ,
-                                                     heightSettings.StandingName ) ;
-        }
-
-        if ( _sitViewItem != null )
-        {
-            _sitViewItem.Content = heightSettings.SeatingName ;
-            _sitViewItem.ToolTip = string.Format ( CultureInfo.InvariantCulture ,
-                                                   DoubleClickToMoveTheDeskToPositionFormat ,
-                                                   heightSettings.SeatingName ) ;
-        }
-
-        if ( _custom1ViewItem != null )
-        {
-            _custom1ViewItem.Content = heightSettings.Custom1Name ;
-            _custom1ViewItem.ToolTip = string.Format ( CultureInfo.InvariantCulture ,
-                                                       DoubleClickToMoveTheDeskToPositionFormat ,
-                                                       heightSettings.Custom1Name ) ;
-        }
-
-        if ( _custom2ViewItem != null )
-        {
-            _custom2ViewItem.Content = heightSettings.Custom2Name ;
-            _custom2ViewItem.ToolTip = string.Format ( CultureInfo.InvariantCulture ,
-                                                       DoubleClickToMoveTheDeskToPositionFormat ,
-                                                       heightSettings.Custom2Name ) ;
-        }
-
-        _logger.Debug ( "Navigation view item names updated: Stand={StandingName}, Sit={SeatingName}, Custom1={Custom1Name}, Custom2={Custom2Name}" ,
-                        heightSettings.StandingName ,
-                        heightSettings.SeatingName ,
-                        heightSettings.Custom1Name ,
-                        heightSettings.Custom2Name ) ;
+        _logger.Debug ( "Navigation view item names updated" ) ;
     }
 
 }
