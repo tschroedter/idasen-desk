@@ -92,7 +92,8 @@ public sealed class InMemoryLogger
     /// <param name="expectedText">The text to search for.</param>
     /// <param name="times">The number of times the text is expected to appear.</param>
     /// <returns>True if the log output contains the text the specified number of times; otherwise, false.</returns>
-    public bool Contains ( string expectedText , int times )
+    public bool Contains ( string expectedText ,
+                           int times )
     {
         var count = Lines.Where ( x => x.Contains ( expectedText ) )
                          .ToArray ( ) ;
@@ -105,7 +106,8 @@ public sealed class InMemoryLogger
     /// <param name="expectedText">The text to search for.</param>
     /// <param name="level">The log event level to match.</param>
     /// <returns>True if the log output contains the text with the specified level; otherwise, false.</returns>
-    public bool Contains ( string expectedText , LogEventLevel level )
+    public bool Contains ( string expectedText ,
+                           LogEventLevel level )
     {
         var count = Lines.Where ( x => x.Contains ( expectedText ) && x.StartsWith ( $"[{level}]" ) )
                          .ToArray ( ) ;

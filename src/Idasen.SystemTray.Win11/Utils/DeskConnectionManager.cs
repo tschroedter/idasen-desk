@@ -6,11 +6,11 @@ namespace Idasen.SystemTray.Win11.Utils ;
 
 public sealed class DeskConnectionManager : IDeskConnectionManager
 {
+    private readonly DeskConnectionAttemptCoordinator _connectionAttempts ;
     private readonly IErrorManager                    _errorManager ;
     private readonly ILogger                          _logger ;
     private readonly ISettingsManager                 _settingsManager ;
-    private readonly DeskConnectionAttemptCoordinator _connectionAttempts ;
-    private readonly DeskStaleConnectionRecovery     _staleConnectionRecovery ;
+    private readonly DeskStaleConnectionRecovery      _staleConnectionRecovery ;
     private          bool                             _disposed ;
 
     public DeskConnectionManager (
@@ -28,23 +28,23 @@ public sealed class DeskConnectionManager : IDeskConnectionManager
         ArgumentNullException.ThrowIfNull ( errorManager ) ;
         ArgumentNullException.ThrowIfNull ( connectionMonitor ) ;
 
-        _logger            = logger ;
-        _settingsManager   = settingsManager ;
-        _errorManager      = errorManager ;
-        ConnectionMonitor  = connectionMonitor ;
+        _logger           = logger ;
+        _settingsManager  = settingsManager ;
+        _errorManager     = errorManager ;
+        ConnectionMonitor = connectionMonitor ;
         _connectionAttempts = new DeskConnectionAttemptCoordinator ( logger ,
-                                                                    settingsManager ,
-                                                                    providerFactory ,
-                                                                    reconnectStrategy ,
-                                                                    ( ) => CurrentDesk?.DeviceName ) ;
+                                                                     settingsManager ,
+                                                                     providerFactory ,
+                                                                     reconnectStrategy ,
+                                                                     ( ) => CurrentDesk?.DeviceName ) ;
         _staleConnectionRecovery = new DeskStaleConnectionRecovery ( logger ,
-                                                                      connectionMonitor ,
-                                                                      ( ) => _connectionAttempts.ConnectionStatus ,
-                                                                      DisposeDesk ,
-                                                                      ( ) => Disconnected?.Invoke ( this ,
-                                                                                                    EventArgs.Empty ) ,
-                                                                      ( ) => ConnectAsync ( CancellationToken.None ) ,
-                                                                      errorManager ) ;
+                                                                     connectionMonitor ,
+                                                                     ( ) => _connectionAttempts.ConnectionStatus ,
+                                                                     DisposeDesk ,
+                                                                     ( ) => Disconnected?.Invoke ( this ,
+                                                                                                   EventArgs.Empty ) ,
+                                                                     ( ) => ConnectAsync ( CancellationToken.None ) ,
+                                                                     errorManager ) ;
 
         ConnectionMonitor.StaleConnectionDetected += OnStaleConnectionDetected ;
     }
@@ -66,7 +66,7 @@ public sealed class DeskConnectionManager : IDeskConnectionManager
             _logger.Debug ( "Initiating Bluetooth connection with automatic retry..." ) ;
 
             var success = await _connectionAttempts.ConnectAsync ( HandleConnectionSuccessful ,
-                                                                    cancellationToken ).ConfigureAwait ( false ) ;
+                                                                   cancellationToken ).ConfigureAwait ( false ) ;
             if ( ! success ) HandleConnectionFailed ( ) ;
         }
         catch ( Exception e )

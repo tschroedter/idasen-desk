@@ -30,23 +30,17 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
 
     private readonly DeskActionCoordinator _actionCoordinator ;
 
-    [UsedImplicitly]
-    private readonly NavigationViewItem ? _closeWindowViewItem ;
+    [ UsedImplicitly ] private readonly NavigationViewItem ? _closeWindowViewItem ;
 
-    [UsedImplicitly]
-    private readonly NavigationViewItem ? _connectViewItem ;
+    [ UsedImplicitly ] private readonly NavigationViewItem ? _connectViewItem ;
 
-    [UsedImplicitly]
-    private readonly NavigationViewItem ? _custom1ViewItem ;
+    [ UsedImplicitly ] private readonly NavigationViewItem ? _custom1ViewItem ;
 
-    [UsedImplicitly]
-    private readonly NavigationViewItem ? _custom2ViewItem ;
+    [ UsedImplicitly ] private readonly NavigationViewItem ? _custom2ViewItem ;
 
-    [UsedImplicitly]
-    private readonly NavigationViewItem ? _disconnectViewItem ;
+    [ UsedImplicitly ] private readonly NavigationViewItem ? _disconnectViewItem ;
 
-    [UsedImplicitly]
-    private readonly NavigationViewItem ? _exitViewItem ;
+    [ UsedImplicitly ] private readonly NavigationViewItem ? _exitViewItem ;
 
     private readonly ILogger _logger ;
 
@@ -64,18 +58,15 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
     private readonly ISettingsManager          _settingsManager ;
 
     // Cached commands
-    [UsedImplicitly]
-    private readonly NavigationViewItem ? _sitViewItem ;
+    [ UsedImplicitly ] private readonly NavigationViewItem ? _sitViewItem ;
 
-    [UsedImplicitly]
-    private readonly NavigationViewItem ? _standViewItem ;
+    [ UsedImplicitly ] private readonly NavigationViewItem ? _standViewItem ;
 
     private readonly StatusBarInfoViewModelBase _statusBarInfoViewModel ;
 
-    [UsedImplicitly]
-    private readonly NavigationViewItem ?       _stopViewItem ;
+    [ UsedImplicitly ] private readonly NavigationViewItem ? _stopViewItem ;
 
-    private readonly IUiDeskManager             _uiDeskManager ;
+    private readonly IUiDeskManager _uiDeskManager ;
 
     [ ObservableProperty ] private string _applicationTitle = "Idasen Desk" ;
 

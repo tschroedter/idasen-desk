@@ -7,22 +7,22 @@ namespace Idasen.SystemTray.Win11.Utils ;
 
 public sealed class DeskStaleConnectionRecovery
 {
-    private readonly ILogger                     _logger ;
-    private readonly IBluetoothConnectionMonitor _connectionMonitor ;
+    private readonly IBluetoothConnectionMonitor          _connectionMonitor ;
     private readonly Func < BluetoothConnectionStatus ? > _connectionStatus ;
-    private readonly Action                      _disposeStaleDesk ;
-    private readonly Action                      _raiseDisconnected ;
-    private readonly Func < Task >               _reconnect ;
-    private readonly IErrorManager               _errorManager ;
-    private int                                  _recoveryInProgress ;
+    private readonly Action                               _disposeStaleDesk ;
+    private readonly IErrorManager                        _errorManager ;
+    private readonly ILogger                              _logger ;
+    private readonly Action                               _raiseDisconnected ;
+    private readonly Func < Task >                        _reconnect ;
+    private          int                                  _recoveryInProgress ;
 
-    public DeskStaleConnectionRecovery ( ILogger                     logger ,
+    public DeskStaleConnectionRecovery ( ILogger logger ,
                                          IBluetoothConnectionMonitor connectionMonitor ,
                                          Func < BluetoothConnectionStatus ? > connectionStatus ,
-                                         Action                      disposeStaleDesk ,
-                                         Action                      raiseDisconnected ,
-                                         Func < Task >               reconnect ,
-                                         IErrorManager               errorManager )
+                                         Action disposeStaleDesk ,
+                                         Action raiseDisconnected ,
+                                         Func < Task > reconnect ,
+                                         IErrorManager errorManager )
     {
         _logger            = logger ;
         _connectionMonitor = connectionMonitor ;
@@ -43,7 +43,9 @@ public sealed class DeskStaleConnectionRecovery
             return ;
         }
 
-        if ( Interlocked.CompareExchange ( ref _recoveryInProgress , 1 , 0 ) != 0 )
+        if ( Interlocked.CompareExchange ( ref _recoveryInProgress ,
+                                           1 ,
+                                           0 ) != 0 )
         {
             _logger.Debug ( "Stale connection event ignored - reconnection already in progress" ) ;
             return ;
@@ -81,7 +83,8 @@ public sealed class DeskStaleConnectionRecovery
         }
         finally
         {
-            Volatile.Write ( ref _recoveryInProgress , 0 ) ;
+            Volatile.Write ( ref _recoveryInProgress ,
+                             0 ) ;
         }
     }
 }
