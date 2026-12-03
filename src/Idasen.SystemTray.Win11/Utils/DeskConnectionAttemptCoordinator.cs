@@ -5,27 +5,14 @@ using Serilog ;
 
 namespace Idasen.SystemTray.Win11.Utils ;
 
-public sealed class DeskConnectionAttemptCoordinator
+public sealed class DeskConnectionAttemptCoordinator (
+    ILogger logger ,
+    ISettingsManager settingsManager ,
+    Func < IDeskProvider > providerFactory ,
+    IBluetoothReconnectStrategy reconnectStrategy ,
+    Func < string ? > currentDeskName )
 {
-    private readonly Func < string ? >           _currentDeskName ;
-    private readonly ILogger                     _logger ;
-    private readonly Func < IDeskProvider >      _providerFactory ;
-    private readonly IBluetoothReconnectStrategy _reconnectStrategy ;
-    private readonly ISettingsManager            _settingsManager ;
     private          IDeskProvider ?             _deskProvider ;
-
-    public DeskConnectionAttemptCoordinator ( ILogger logger ,
-                                              ISettingsManager settingsManager ,
-                                              Func < IDeskProvider > providerFactory ,
-                                              IBluetoothReconnectStrategy reconnectStrategy ,
-                                              Func < string ? > currentDeskName )
-    {
-        _logger            = logger ;
-        _settingsManager   = settingsManager ;
-        _providerFactory   = providerFactory ;
-        _reconnectStrategy = reconnectStrategy ;
-        _currentDeskName   = currentDeskName ;
-    }
 
     public BluetoothConnectionStatus ? ConnectionStatus => _deskProvider?.ConnectionStatus ;
 
@@ -34,17 +21,17 @@ public sealed class DeskConnectionAttemptCoordinator
     {
         ArgumentNullException.ThrowIfNull ( onConnected ) ;
 
-        return await _reconnectStrategy.ConnectWithRetryAsync (
+        return await reconnectStrategy.ConnectWithRetryAsync (
                                                                async token =>
                                                                {
                                                                    try
                                                                    {
-                                                                       _logger
+                                                                       logger
                                                                           .Debug ( "Attempting connection to desk..." ) ;
 
                                                                        _deskProvider?.Dispose ( ) ;
-                                                                       _deskProvider = _providerFactory ( ) ;
-                                                                       var deviceSettings = _settingsManager
+                                                                       _deskProvider = providerFactory ( ) ;
+                                                                       var deviceSettings = settingsManager
                                                                                            .CurrentSettings
                                                                                            .DeviceSettings ;
                                                                        _deskProvider.Initialize ( deviceSettings
@@ -54,7 +41,7 @@ public sealed class DeskConnectionAttemptCoordinator
                                                                                                   deviceSettings
                                                                                                      .DeviceMonitoringTimeout ) ;
 
-                                                                       _logger
+                                                                       logger
                                                                           .Debug ( "[{DeviceName}] Trying to connect to Idasen Desk..." ,
                                                                                    deviceSettings.DeviceName ) ;
 
@@ -67,17 +54,17 @@ public sealed class DeskConnectionAttemptCoordinator
                                                                            return true ;
                                                                        }
 
-                                                                       _logger
+                                                                       logger
                                                                           .Warning ( "Connection attempt failed - desk not found or unavailable" ) ;
                                                                        return false ;
                                                                    }
                                                                    catch ( Exception e )
                                                                    {
-                                                                       var deviceName = _currentDeskName ( ) ??
-                                                                                        _settingsManager.CurrentSettings
+                                                                       var deviceName = currentDeskName ( ) ??
+                                                                                        settingsManager.CurrentSettings
                                                                                                         .DeviceSettings
                                                                                                         .DeviceName ;
-                                                                       _logger.Warning ( e ,
+                                                                       logger.Warning ( e ,
                                                                                          "[{DeviceName}] Connection attempt failed with exception" ,
                                                                                          deviceName ) ;
                                                                        return false ;
