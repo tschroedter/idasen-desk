@@ -12,7 +12,8 @@ public class DoubleToUIntConverterTests
                    0 ) ]
     [ InlineData ( - 1.0 ,
                    0 ) ]
-    public void ConvertToUInt_ShouldReturnExpectedValue ( double input , uint expected )
+    public void ConvertToUInt_ShouldReturnExpectedValue ( double input ,
+                                                          uint expected )
     {
         // Act  
         var result = CreateSut ( ).ConvertToUInt ( input ,
@@ -47,7 +48,9 @@ public class DoubleToUIntConverterTests
     [ InlineData ( double.MaxValue ,
                    false ,
                    0 ) ]
-    public void TryConvertToUInt_ShouldReturnExpectedResult ( double input , bool expectedSuccess , uint expectedValue )
+    public void TryConvertToUInt_ShouldReturnExpectedResult ( double input ,
+                                                              bool expectedSuccess ,
+                                                              uint expectedValue )
     {
         // Act  
         var success = DoubleToUIntConverter.TryConvertToUInt ( input ,

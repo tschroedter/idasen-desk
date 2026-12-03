@@ -10,7 +10,8 @@ public sealed class DeskActionCoordinatorTests
     [ Fact ]
     public void IsReady_WhenInitializedAndDisconnected_ReturnsTrueForDisconnected ( )
     {
-        var sut = CreateSut ( initialized: true , connected: false ) ;
+        var sut = CreateSut ( true ,
+                              false ) ;
 
         sut.IsReady ( false ).Should ( ).BeTrue ( ) ;
         sut.IsReady ( true ).Should ( ).BeFalse ( ) ;
@@ -19,7 +20,8 @@ public sealed class DeskActionCoordinatorTests
     [ Fact ]
     public void IsReady_WhenInitializedAndConnected_ReturnsTrueForConnected ( )
     {
-        var sut = CreateSut ( initialized: true , connected: true ) ;
+        var sut = CreateSut ( true ,
+                              true ) ;
 
         sut.IsReady ( true ).Should ( ).BeTrue ( ) ;
         sut.IsReady ( false ).Should ( ).BeFalse ( ) ;
@@ -28,7 +30,8 @@ public sealed class DeskActionCoordinatorTests
     [ Fact ]
     public void IsReady_WhenNotInitialized_ReturnsFalse ( )
     {
-        var sut = CreateSut ( initialized: false , connected: true ) ;
+        var sut = CreateSut ( false ,
+                              true ) ;
 
         sut.IsReady ( true ).Should ( ).BeFalse ( ) ;
     }
@@ -36,7 +39,8 @@ public sealed class DeskActionCoordinatorTests
     [ Fact ]
     public void CanStartAction_WhenIdleAndInitialized_ReturnsTrue ( )
     {
-        var sut = CreateSut ( initialized: true , connected: true ) ;
+        var sut = CreateSut ( true ,
+                              true ) ;
 
         sut.CanStartAction.Should ( ).BeTrue ( ) ;
     }
@@ -44,7 +48,8 @@ public sealed class DeskActionCoordinatorTests
     [ Fact ]
     public void CanStartAction_WhenBusy_ReturnsFalse ( )
     {
-        var sut = CreateSut ( initialized: true , connected: true ) ;
+        var sut = CreateSut ( true ,
+                              true ) ;
         sut.TryBeginAction ( ) ;
 
         sut.CanStartAction.Should ( ).BeFalse ( ) ;
@@ -53,7 +58,8 @@ public sealed class DeskActionCoordinatorTests
     [ Fact ]
     public void TryBeginAction_WhenIdle_StartsAndReturnsTrue ( )
     {
-        var sut = CreateSut ( initialized: true , connected: true ) ;
+        var sut = CreateSut ( true ,
+                              true ) ;
 
         sut.TryBeginAction ( ).Should ( ).BeTrue ( ) ;
         sut.IsActionInProgress.Should ( ).BeTrue ( ) ;
@@ -62,7 +68,8 @@ public sealed class DeskActionCoordinatorTests
     [ Fact ]
     public void TryBeginAction_WhenBusy_ReturnsFalse ( )
     {
-        var sut = CreateSut ( initialized: true , connected: true ) ;
+        var sut = CreateSut ( true ,
+                              true ) ;
         sut.TryBeginAction ( ).Should ( ).BeTrue ( ) ;
 
         sut.TryBeginAction ( ).Should ( ).BeFalse ( ) ;
@@ -71,7 +78,8 @@ public sealed class DeskActionCoordinatorTests
     [ Fact ]
     public void TryBeginAction_WhenNotInitialized_ReturnsFalse ( )
     {
-        var sut = CreateSut ( initialized: false , connected: true ) ;
+        var sut = CreateSut ( false ,
+                              true ) ;
 
         sut.TryBeginAction ( ).Should ( ).BeFalse ( ) ;
         sut.IsActionInProgress.Should ( ).BeFalse ( ) ;
@@ -80,7 +88,8 @@ public sealed class DeskActionCoordinatorTests
     [ Fact ]
     public void EndAction_ClearsBusyState ( )
     {
-        var sut = CreateSut ( initialized: true , connected: true ) ;
+        var sut = CreateSut ( true ,
+                              true ) ;
         sut.TryBeginAction ( ) ;
 
         sut.EndAction ( ) ;
@@ -88,7 +97,8 @@ public sealed class DeskActionCoordinatorTests
         sut.IsActionInProgress.Should ( ).BeFalse ( ) ;
     }
 
-    private static DeskActionCoordinator CreateSut ( bool initialized , bool connected )
+    private static DeskActionCoordinator CreateSut ( bool initialized ,
+                                                     bool connected )
     {
         var uiDeskManager = Substitute.For < IUiDeskManager > ( ) ;
         uiDeskManager.IsInitialize.Returns ( initialized ) ;

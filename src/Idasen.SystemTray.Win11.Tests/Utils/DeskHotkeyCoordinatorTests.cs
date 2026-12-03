@@ -14,13 +14,13 @@ public class DeskHotkeyCoordinatorTests
     [ Fact ]
     public void Initialize_SettingsChangeRegistersOrUnregistersHotkeysOnDispatcher ( )
     {
-        using var logger = new LoggerConfiguration ( ).CreateLogger ( ) ;
-        var errorManager = Substitute.For < IErrorManager > ( ) ;
-        var changes = new Subject < bool > ( ) ;
-        var settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
+        using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
+        var       errorManager    = Substitute.For < IErrorManager > ( ) ;
+        var       changes         = new Subject < bool > ( ) ;
+        var       settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
         settingsChanges.HotkeySettingsChanged.Returns ( changes ) ;
         var hotkeyManager = Substitute.For < IHotkeyManager > ( ) ;
-        var dispatcher = CreateDispatcher ( ) ;
+        var dispatcher    = CreateDispatcher ( ) ;
         var sut = CreateSut ( logger ,
                               errorManager ,
                               settingsChanges ,
@@ -42,13 +42,13 @@ public class DeskHotkeyCoordinatorTests
     [ Fact ]
     public void Initialize_StandingHotkeyInvokesAction_AndDisposeUnsubscribes ( )
     {
-        using var logger = new LoggerConfiguration ( ).CreateLogger ( ) ;
-        var errorManager = Substitute.For < IErrorManager > ( ) ;
-        var changes = new Subject < bool > ( ) ;
-        var settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
+        using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
+        var       errorManager    = Substitute.For < IErrorManager > ( ) ;
+        var       changes         = new Subject < bool > ( ) ;
+        var       settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
         settingsChanges.HotkeySettingsChanged.Returns ( changes ) ;
         var hotkeyManager = Substitute.For < IHotkeyManager > ( ) ;
-        var dispatcher = CreateDispatcher ( ) ;
+        var dispatcher    = CreateDispatcher ( ) ;
         var actionInvoked = false ;
         var sut = new DeskHotkeyCoordinator ( logger ,
                                               errorManager ,
@@ -56,35 +56,35 @@ public class DeskHotkeyCoordinatorTests
                                               hotkeyManager ,
                                               Scheduler.Immediate ,
                                               dispatcher ,
-                                              () =>
+                                              ( ) =>
                                               {
                                                   actionInvoked = true ;
                                                   return Task.CompletedTask ;
                                               } ,
-                                              () => Task.CompletedTask ,
-                                              () => Task.CompletedTask ,
-                                              () => Task.CompletedTask ) ;
+                                              ( ) => Task.CompletedTask ,
+                                              ( ) => Task.CompletedTask ,
+                                              ( ) => Task.CompletedTask ) ;
 
         sut.Initialize ( ) ;
         hotkeyManager.StandingHotkeyPressed += Raise.Event < EventHandler < EventArgs > > ( hotkeyManager ,
-                                                                                           EventArgs.Empty ) ;
+                                                                                            EventArgs.Empty ) ;
 
         actionInvoked.Should ( ).BeTrue ( ) ;
 
         sut.Dispose ( ) ;
         actionInvoked = false ;
         hotkeyManager.StandingHotkeyPressed += Raise.Event < EventHandler < EventArgs > > ( hotkeyManager ,
-                                                                                           EventArgs.Empty ) ;
+                                                                                            EventArgs.Empty ) ;
 
         actionInvoked.Should ( ).BeFalse ( ) ;
         changes.Dispose ( ) ;
     }
 
-    private static DeskHotkeyCoordinator CreateSut ( ILogger                 logger ,
-                                                     IErrorManager           errorManager ,
+    private static DeskHotkeyCoordinator CreateSut ( ILogger logger ,
+                                                     IErrorManager errorManager ,
                                                      IObserveSettingsChanges settingsChanges ,
-                                                     IHotkeyManager          hotkeyManager ,
-                                                     IUiDispatcher           dispatcher )
+                                                     IHotkeyManager hotkeyManager ,
+                                                     IUiDispatcher dispatcher )
     {
         return new DeskHotkeyCoordinator ( logger ,
                                            errorManager ,
@@ -92,10 +92,10 @@ public class DeskHotkeyCoordinatorTests
                                            hotkeyManager ,
                                            Scheduler.Immediate ,
                                            dispatcher ,
-                                           () => Task.CompletedTask ,
-                                           () => Task.CompletedTask ,
-                                           () => Task.CompletedTask ,
-                                           () => Task.CompletedTask ) ;
+                                           ( ) => Task.CompletedTask ,
+                                           ( ) => Task.CompletedTask ,
+                                           ( ) => Task.CompletedTask ,
+                                           ( ) => Task.CompletedTask ) ;
     }
 
     private static IUiDispatcher CreateDispatcher ( )

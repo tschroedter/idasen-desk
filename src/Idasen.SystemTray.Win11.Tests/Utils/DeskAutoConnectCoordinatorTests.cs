@@ -1,5 +1,4 @@
 using FluentAssertions ;
-using Idasen.BluetoothLE.Linak.Interfaces ;
 using Idasen.SystemTray.Win11.Interfaces ;
 using Idasen.SystemTray.Win11.TraySettings ;
 using Idasen.SystemTray.Win11.Utils ;
@@ -16,10 +15,10 @@ public class DeskAutoConnectCoordinatorTests
     [ Fact ]
     public async Task RunAsync_WhenHotkeysEnabled_RegistersBeforeDelayAndConnection ( )
     {
-        var calls = new List < string > ( ) ;
-        using var logger = new LoggerConfiguration ( ).CreateLogger ( ) ;
-        var settingsManager = Substitute.For < ISettingsManager > ( ) ;
-        var settings = new Settings ( ) ;
+        var       calls           = new List < string > ( ) ;
+        using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
+        var       settingsManager = Substitute.For < ISettingsManager > ( ) ;
+        var       settings        = new Settings ( ) ;
         settings.HotkeySettings.GlobalHotkeysEnabled = true ;
         settingsManager.CurrentSettings.Returns ( settings ) ;
         settingsManager.LoadAsync ( Arg.Any < CancellationToken > ( ) )
@@ -38,8 +37,8 @@ public class DeskAutoConnectCoordinatorTests
                                         } ) ;
         var notificationManager = Substitute.For < IDeskNotificationManager > ( ) ;
         notificationManager.When ( manager => manager.ShowNotification ( Arg.Any < string > ( ) ,
-                                                                          Arg.Any < string > ( ) ,
-                                                                          Arg.Any < InfoBarSeverity > ( ) ) )
+                                                                         Arg.Any < string > ( ) ,
+                                                                         Arg.Any < InfoBarSeverity > ( ) ) )
                            .Do ( _ => calls.Add ( "notification" ) ) ;
         var hotkeyManager = Substitute.For < IHotkeyManager > ( ) ;
         hotkeyManager.When ( manager => manager.RegisterGlobalHotkeys ( ) )
@@ -47,12 +46,12 @@ public class DeskAutoConnectCoordinatorTests
         var uiDispatcher = Substitute.For < IUiDispatcher > ( ) ;
         uiDispatcher.IsAvailable.Returns ( true ) ;
         uiDispatcher.InvokeAsync ( Arg.Any < Action > ( ) )
-                     .Returns ( call =>
-                                {
-                                    calls.Add ( "dispatch" ) ;
-                                    call.Arg < Action > ( ) ( ) ;
-                                    return Task.CompletedTask ;
-                                } ) ;
+                    .Returns ( call =>
+                               {
+                                   calls.Add ( "dispatch" ) ;
+                                   call.Arg < Action > ( ) ( ) ;
+                                   return Task.CompletedTask ;
+                               } ) ;
         var asyncDelay = Substitute.For < IAsyncDelay > ( ) ;
         asyncDelay.DelayAsync ( Arg.Any < TimeSpan > ( ) ,
                                 Arg.Any < CancellationToken > ( ) )
@@ -74,26 +73,31 @@ public class DeskAutoConnectCoordinatorTests
 
         await sut.RunAsync ( cancellation.Token ) ;
 
-        calls.Should ( ).Equal ( "load" , "dispatch" , "register" , "delay" , "notification" , "connect" ) ;
+        calls.Should ( ).Equal ( "load" ,
+                                 "dispatch" ,
+                                 "register" ,
+                                 "delay" ,
+                                 "notification" ,
+                                 "connect" ) ;
         await deskConnectionManager.Received ( 1 ).ConnectAsync ( cancellation.Token ) ;
         notificationManager.Received ( 1 ).ShowNotification ( "Auto Connect" ,
-                                                               "Trying to auto connect to Idasen Desk..." ,
-                                                               InfoBarSeverity.Informational ) ;
+                                                              "Trying to auto connect to Idasen Desk..." ,
+                                                              InfoBarSeverity.Informational ) ;
     }
 
     [ Fact ]
     public async Task RunAsync_WhenHotkeysDisabled_SkipsRegistration ( )
     {
-        using var logger = new LoggerConfiguration ( ).CreateLogger ( ) ;
-        var settingsManager = Substitute.For < ISettingsManager > ( ) ;
-        var settings = new Settings ( ) ;
+        using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
+        var       settingsManager = Substitute.For < ISettingsManager > ( ) ;
+        var       settings        = new Settings ( ) ;
         settings.HotkeySettings.GlobalHotkeysEnabled = false ;
         settingsManager.CurrentSettings.Returns ( settings ) ;
         var deskConnectionManager = Substitute.For < IDeskConnectionManager > ( ) ;
-        var notificationManager = Substitute.For < IDeskNotificationManager > ( ) ;
-        var hotkeyManager = Substitute.For < IHotkeyManager > ( ) ;
-        var uiDispatcher = Substitute.For < IUiDispatcher > ( ) ;
-        var asyncDelay = Substitute.For < IAsyncDelay > ( ) ;
+        var notificationManager   = Substitute.For < IDeskNotificationManager > ( ) ;
+        var hotkeyManager         = Substitute.For < IHotkeyManager > ( ) ;
+        var uiDispatcher          = Substitute.For < IUiDispatcher > ( ) ;
+        var asyncDelay            = Substitute.For < IAsyncDelay > ( ) ;
         asyncDelay.DelayAsync ( Arg.Any < TimeSpan > ( ) ,
                                 Arg.Any < CancellationToken > ( ) )
                   .Returns ( Task.CompletedTask ) ;

@@ -8,28 +8,31 @@ public sealed class UpdateAvailableStateTests
     [ Fact ]
     public void SetUpdateAvailable_PublishesStateChanges ( )
     {
-        using var sut = new UpdateAvailableState ( ) ;
-        var notifications = new List < bool > ( ) ;
-        using var subscription = sut.UpdateAvailableChanged.Subscribe ( notifications.Add ) ;
+        using var sut           = new UpdateAvailableState ( ) ;
+        var       notifications = new List < bool > ( ) ;
+        using var subscription  = sut.UpdateAvailableChanged.Subscribe ( notifications.Add ) ;
 
         sut.SetUpdateAvailable ( true ) ;
         sut.SetUpdateAvailable ( false ) ;
 
         sut.IsUpdateAvailable.Should ( ).BeFalse ( ) ;
-        notifications.Should ( ).Equal ( false , true , false ) ;
+        notifications.Should ( ).Equal ( false ,
+                                         true ,
+                                         false ) ;
     }
 
     [ Fact ]
     public void SetUpdateAvailable_WhenStateDoesNotChange_DoesNotPublishAgain ( )
     {
-        using var sut = new UpdateAvailableState ( ) ;
-        var notifications = new List < bool > ( ) ;
-        using var subscription = sut.UpdateAvailableChanged.Subscribe ( notifications.Add ) ;
+        using var sut           = new UpdateAvailableState ( ) ;
+        var       notifications = new List < bool > ( ) ;
+        using var subscription  = sut.UpdateAvailableChanged.Subscribe ( notifications.Add ) ;
 
         sut.SetUpdateAvailable ( true ) ;
         sut.SetUpdateAvailable ( true ) ;
 
         sut.IsUpdateAvailable.Should ( ).BeTrue ( ) ;
-        notifications.Should ( ).Equal ( false , true ) ;
+        notifications.Should ( ).Equal ( false ,
+                                         true ) ;
     }
 }

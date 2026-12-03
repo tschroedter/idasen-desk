@@ -153,29 +153,29 @@ public sealed class GitHubReleaseVersionServiceTests
     public async Task ExecuteAsync_ChecksImmediatelyAndAgainAfterOneDay ( )
     {
         // Arrange
-        using var logger = new InMemoryLogger ( ) ;
-        var versionProvider = Substitute.For < IVersionProvider > ( ) ;
+        using var logger          = new InMemoryLogger ( ) ;
+        var       versionProvider = Substitute.For < IVersionProvider > ( ) ;
         versionProvider.GetVersion ( ).Returns ( "v1.2.3" ) ;
         var notifications = Substitute.For < INotifications > ( ) ;
-        var handler = new CountingStubHttpMessageHandler ( ) ;
+        var handler       = new CountingStubHttpMessageHandler ( ) ;
         using var httpClient = new HttpClient ( handler )
         {
             BaseAddress = new Uri ( "https://api.github.com/" )
         } ;
         var updateAvailableState = Substitute.For < IUpdateAvailableState > ( ) ;
-        var firstCheckCompleted = new TaskCompletionSource ( TaskCreationOptions.RunContinuationsAsynchronously ) ;
+        var firstCheckCompleted  = new TaskCompletionSource ( TaskCreationOptions.RunContinuationsAsynchronously ) ;
         var secondCheckCompleted = new TaskCompletionSource ( TaskCreationOptions.RunContinuationsAsynchronously ) ;
-        var completedCheckCount = 0 ;
+        var completedCheckCount  = 0 ;
         updateAvailableState.When ( state => state.SetUpdateAvailable ( false ) )
                             .Do ( _ =>
-                            {
-                                var count = Interlocked.Increment ( ref completedCheckCount ) ;
+                                  {
+                                      var count = Interlocked.Increment ( ref completedCheckCount ) ;
 
-                                if ( count == 1 )
-                                    firstCheckCompleted.TrySetResult ( ) ;
-                                else if ( count == 2 )
-                                    secondCheckCompleted.TrySetResult ( ) ;
-                            } ) ;
+                                      if ( count == 1 )
+                                          firstCheckCompleted.TrySetResult ( ) ;
+                                      else if ( count == 2 )
+                                          secondCheckCompleted.TrySetResult ( ) ;
+                                  } ) ;
         var timeProvider = new ManualTimeProvider ( ) ;
         using var sut = new GitHubReleaseVersionService ( httpClient ,
                                                           logger ,
@@ -237,40 +237,56 @@ public sealed class GitHubReleaseVersionServiceTests
 
         public override long TimestampFrequency => TimeSpan.TicksPerSecond ;
 
-        public override long GetTimestamp ( ) => _timestamp ;
+        public override long GetTimestamp ( )
+        {
+            return _timestamp ;
+        }
 
         public override ITimer CreateTimer ( TimerCallback callback ,
                                              object ? state ,
                                              TimeSpan dueTime ,
                                              TimeSpan period )
         {
-            Timer = new ManualTimer ( callback , state ) ;
-            Timer.Change ( dueTime , period ) ;
+            Timer = new ManualTimer ( callback ,
+                                      state ) ;
+            Timer.Change ( dueTime ,
+                           period ) ;
             return Timer ;
         }
 
-        public void Advance ( TimeSpan elapsed ) => _timestamp += elapsed.Ticks ;
+        public void Advance ( TimeSpan elapsed )
+        {
+            _timestamp += elapsed.Ticks ;
+        }
     }
 
-    private sealed class ManualTimer ( TimerCallback callback ,
-                                       object ? state ) : ITimer
+    private sealed class ManualTimer (
+        TimerCallback callback ,
+        object ? state ) : ITimer
     {
         public TimeSpan DueTime { get ; private set ; }
 
-        public bool Change ( TimeSpan dueTime , TimeSpan period )
+        public bool Change ( TimeSpan dueTime ,
+                             TimeSpan period )
         {
             DueTime = dueTime ;
             return true ;
         }
 
-        public void Fire ( ) => callback ( state ) ;
-
-        public void Dispose ( ) => DueTime = Timeout.InfiniteTimeSpan ;
+        public void Dispose ( )
+        {
+            DueTime = Timeout.InfiniteTimeSpan ;
+        }
 
         public ValueTask DisposeAsync ( )
         {
             Dispose ( ) ;
             return ValueTask.CompletedTask ;
+        }
+
+        public void Fire ( )
+        {
+            callback ( state ) ;
         }
     }
 }

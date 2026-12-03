@@ -21,8 +21,9 @@ public sealed class LatestReleaseLinkServiceTests
 
         result.Should ( ).Be ( launched ) ;
         processLauncher.Received ( 1 ).TryStart (
-            Arg.Is < ProcessStartInfo > ( startInfo =>
-                startInfo.FileName == "https://github.com/tschroedter/idasen-desk/releases/latest" &&
-                startInfo.UseShellExecute ) ) ;
+                                                 Arg.Is < ProcessStartInfo > ( startInfo =>
+                                                                                   startInfo.FileName ==
+                                                                                   "https://github.com/tschroedter/idasen-desk/releases/latest" &&
+                                                                                   startInfo.UseShellExecute ) ) ;
     }
 }

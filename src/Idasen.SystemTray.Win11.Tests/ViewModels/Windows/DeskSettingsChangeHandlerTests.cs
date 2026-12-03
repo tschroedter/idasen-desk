@@ -11,9 +11,9 @@ namespace Idasen.SystemTray.Win11.Tests.ViewModels.Windows ;
 public sealed class DeskSettingsChangeHandlerTests : IDisposable
 {
     private readonly Subject < bool > _advancedChanges = new( ) ;
-    private readonly Subject < bool > _lockChanges = new( ) ;
-    private readonly Subject < bool > _heightChanges = new( ) ;
-    private readonly InMemoryLogger _logger = new( ) ;
+    private readonly Subject < bool > _heightChanges   = new( ) ;
+    private readonly Subject < bool > _lockChanges     = new( ) ;
+    private readonly InMemoryLogger   _logger          = new( ) ;
 
     public void Dispose ( )
     {
@@ -58,7 +58,7 @@ public sealed class DeskSettingsChangeHandlerTests : IDisposable
     [ Fact ]
     public void HeightChange_InvokesRefresh ( )
     {
-        var refreshCount = 0 ;
+        var refreshCount  = 0 ;
         var uiDeskManager = Substitute.For < IUiDeskManager > ( ) ;
 
         using var sut = CreateSut ( uiDeskManager ,
@@ -74,22 +74,22 @@ public sealed class DeskSettingsChangeHandlerTests : IDisposable
     public async Task AdvancedChange_DisconnectsAndReconnectsAfterDelay ( )
     {
         var delayRequested = TimeSpan.Zero ;
-        var uiDeskManager = Substitute.For < IUiDeskManager > ( ) ;
+        var uiDeskManager  = Substitute.For < IUiDeskManager > ( ) ;
         uiDeskManager.DisconnectAsync ( ).Returns ( Task.CompletedTask ) ;
         uiDeskManager.AutoConnectAsync ( ).Returns ( Task.CompletedTask ) ;
 
         var settingsChanges = CreateSettingsChanges ( ) ;
         using var sut = new DeskSettingsChangeHandler (
-            settingsChanges ,
-            Scheduler.Immediate ,
-            uiDeskManager ,
-            _logger.Logger ,
-            ( ) => { } ,
-            delay =>
-            {
-                delayRequested = delay ;
-                return Task.CompletedTask ;
-            } ) ;
+                                                       settingsChanges ,
+                                                       Scheduler.Immediate ,
+                                                       uiDeskManager ,
+                                                       _logger.Logger ,
+                                                       ( ) => { } ,
+                                                       delay =>
+                                                       {
+                                                           delayRequested = delay ;
+                                                           return Task.CompletedTask ;
+                                                       } ) ;
         sut.Subscribe ( ) ;
 
         _advancedChanges.OnNext ( true ) ;
@@ -102,14 +102,14 @@ public sealed class DeskSettingsChangeHandlerTests : IDisposable
 
     private DeskSettingsChangeHandler CreateSut (
         IUiDeskManager uiDeskManager ,
-        Action         heightChanged )
+        Action heightChanged )
     {
         return new DeskSettingsChangeHandler (
-            CreateSettingsChanges ( ) ,
-            Scheduler.Immediate ,
-            uiDeskManager ,
-            _logger.Logger ,
-            heightChanged ) ;
+                                              CreateSettingsChanges ( ) ,
+                                              Scheduler.Immediate ,
+                                              uiDeskManager ,
+                                              _logger.Logger ,
+                                              heightChanged ) ;
     }
 
     private IObserveSettingsChanges CreateSettingsChanges ( )

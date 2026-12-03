@@ -15,9 +15,9 @@ namespace Idasen.SystemTray.Win11.Tests.Utils ;
 public class UiDeskManagerTests
 {
     private static UiDeskManager CreateSut (
-        out IDesk                  desk ,
-        out ISettingsManager       settingsManager ,
-        out IDeskMovementManager   deskMovementManager ,
+        out IDesk desk ,
+        out ISettingsManager settingsManager ,
+        out IDeskMovementManager deskMovementManager ,
         out IDeskConnectionManager deskConnectionManager )
     {
         var logger = Substitute.For < ILogger > ( ) ;
