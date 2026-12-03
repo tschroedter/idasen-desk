@@ -65,7 +65,7 @@
                             BorderThickness="0"
                             Background="Transparent"
                             Cursor="Hand"
-                            ToolTip="Open the latest Idasen Desk release."
+                            ToolTip="Open the website for the latest Idasen Desk release."
                             Visibility="{Binding ViewModel.UpdateAvailableViewModel.UpdateAvailableVisibility}">
                             <ui:SymbolIcon
                                 Symbol="ArrowDownload24"
