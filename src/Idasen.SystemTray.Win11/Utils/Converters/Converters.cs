@@ -3,8 +3,8 @@ using Idasen.SystemTray.Win11.Interfaces ;
 namespace Idasen.SystemTray.Win11.Utils.Converters ;
 
 public class Converters (
-    IDoubleToUIntConverter         doubleToUIntConverter ,
-    IDeviceNameConverter           deviceNameConverter ,
+    IDoubleToUIntConverter doubleToUIntConverter ,
+    IDeviceNameConverter deviceNameConverter ,
     IDeviceAddressToULongConverter deviceAddressToULongConverter )
     : IConverters
 {

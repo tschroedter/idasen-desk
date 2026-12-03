@@ -1,5 +1,5 @@
-using Idasen.SystemTray.Win11.Interfaces ;
 using System.Windows.Threading ;
+using Idasen.SystemTray.Win11.Interfaces ;
 
 namespace Idasen.SystemTray.Win11.Utils ;
 
@@ -13,7 +13,8 @@ public sealed class WpfUiDispatcher : IUiDispatcher
     {
         ArgumentNullException.ThrowIfNull ( action ) ;
 
-        var dispatcher = CurrentDispatcher ?? throw new InvalidOperationException ( "The UI dispatcher is unavailable." ) ;
+        var dispatcher = CurrentDispatcher ??
+                         throw new InvalidOperationException ( "The UI dispatcher is unavailable." ) ;
         await dispatcher.InvokeAsync ( action ).Task.ConfigureAwait ( false ) ;
     }
 
@@ -21,7 +22,8 @@ public sealed class WpfUiDispatcher : IUiDispatcher
     {
         ArgumentNullException.ThrowIfNull ( action ) ;
 
-        var dispatcher = CurrentDispatcher ?? throw new InvalidOperationException ( "The UI dispatcher is unavailable." ) ;
+        var dispatcher = CurrentDispatcher ??
+                         throw new InvalidOperationException ( "The UI dispatcher is unavailable." ) ;
         dispatcher.Invoke ( action ) ;
     }
 }

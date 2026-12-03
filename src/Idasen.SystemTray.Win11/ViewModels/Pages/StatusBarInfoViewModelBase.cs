@@ -26,8 +26,8 @@ public partial class StatusBarInfoViewModelBase : ObservableObject , IDisposable
     [ ObservableProperty ] private string _title = "Desk Status" ;
 
     public StatusBarInfoViewModelBase (
-        IUiDeskManager                                                   uiDeskManager ,
-        IScheduler                                                       scheduler ,
+        IUiDeskManager uiDeskManager ,
+        IScheduler scheduler ,
         Func < TimerCallback , object ? , TimeSpan , TimeSpan , ITimer > timerFactory )
     {
         _uiDeskManager = uiDeskManager ;

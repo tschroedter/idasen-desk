@@ -7,15 +7,15 @@ using Wpf.Ui.Appearance ;
 namespace Idasen.SystemTray.Win11.Utils ;
 
 public class SettingsSynchronizer (
-    ILogger                  logger ,
-    ILoggingSettingsManager  settingsManager ,
-    IConverters              converters ,
-    INotifySettingsChanges   settingsChanges ,
-    IThemeSwitcher           themeSwitcher ,
+    ILogger logger ,
+    ILoggingSettingsManager settingsManager ,
+    IConverters converters ,
+    INotifySettingsChanges settingsChanges ,
+    IThemeSwitcher themeSwitcher ,
     IHeightSettingsValidator heightValidator ) : ISettingsSynchronizer
 {
     public async Task LoadSettingsAsync ( ISettingsViewModel model ,
-                                          CancellationToken  token )
+                                          CancellationToken token )
     {
         ArgumentNullException.ThrowIfNull ( model ) ;
 
@@ -51,12 +51,13 @@ public class SettingsSynchronizer (
     }
 
     public async Task StoreSettingsAsync ( ISettingsViewModel model ,
-                                           CancellationToken  token )
+                                           CancellationToken token )
     {
         ArgumentNullException.ThrowIfNull ( model ) ;
 
         var snapshot = CreateSnapshot ( model ) ;
-        var changes  = DetectChanges ( settingsManager.CurrentSettings , snapshot ) ;
+        var changes = DetectChanges ( settingsManager.CurrentSettings ,
+                                      snapshot ) ;
 
         logger.Debug ( "Settings change check - Lock: {LockChanged}, Advanced: {AdvancedChanged}, Hotkey: {HotkeyChanged}, Height: {HeightChanged}, Any: {AnyChanged}" ,
                        changes.LockChanged ,
@@ -91,7 +92,8 @@ public class SettingsSynchronizer (
                                  error ) ;
         }
 
-        ApplySnapshotToSettings ( settingsManager.CurrentSettings , snapshot ) ;
+        ApplySnapshotToSettings ( settingsManager.CurrentSettings ,
+                                  snapshot ) ;
 
         await DoStoreSettingsAsync ( changes ,
                                      token ).ConfigureAwait ( false ) ;
@@ -103,27 +105,30 @@ public class SettingsSynchronizer (
     }
 
     private void ApplySettingsToModel ( ISettingsViewModel model ,
-                                        ISettings          current )
+                                        ISettings current )
     {
-        ApplyHeightSettingsToModel ( model , current.HeightSettings ) ;
-        ApplyDeviceSettingsToModel ( model , current.DeviceSettings ) ;
-        ApplyHotkeySettingsToModel ( model , current.HotkeySettings ) ;
+        ApplyHeightSettingsToModel ( model ,
+                                     current.HeightSettings ) ;
+        ApplyDeviceSettingsToModel ( model ,
+                                     current.DeviceSettings ) ;
+        ApplyHotkeySettingsToModel ( model ,
+                                     current.HotkeySettings ) ;
         model.CurrentTheme = ParseThemeName ( current.AppearanceSettings.ThemeName ) ;
     }
 
     private static void ApplyHeightSettingsToModel ( ISettingsViewModel model ,
-                                                     HeightSettings     settings )
+                                                     HeightSettings settings )
     {
-        model.MinHeight    = settings.DeskMinHeightInCm ;
-        model.MaxHeight    = settings.DeskMaxHeightInCm ;
-        model.Standing     = settings.StandingHeightInCm ;
-        model.StandingName = settings.StandingName ;
-        model.Seating      = settings.SeatingHeightInCm ;
-        model.SeatingName  = settings.SeatingName ;
-        model.Custom1      = settings.Custom1HeightInCm ;
-        model.Custom1Name  = settings.Custom1Name ;
-        model.Custom2      = settings.Custom2HeightInCm ;
-        model.Custom2Name  = settings.Custom2Name ;
+        model.MinHeight           = settings.DeskMinHeightInCm ;
+        model.MaxHeight           = settings.DeskMaxHeightInCm ;
+        model.Standing            = settings.StandingHeightInCm ;
+        model.StandingName        = settings.StandingName ;
+        model.Seating             = settings.SeatingHeightInCm ;
+        model.SeatingName         = settings.SeatingName ;
+        model.Custom1             = settings.Custom1HeightInCm ;
+        model.Custom1Name         = settings.Custom1Name ;
+        model.Custom2             = settings.Custom2HeightInCm ;
+        model.Custom2Name         = settings.Custom2Name ;
         model.LastKnownDeskHeight = settings.LastKnownDeskHeight ;
 
         model.StandingIsVisibleInContextMenu = settings.StandingIsVisibleInContextMenu ;
@@ -133,12 +138,12 @@ public class SettingsSynchronizer (
     }
 
     private void ApplyDeviceSettingsToModel ( ISettingsViewModel model ,
-                                              DeviceSettings     settings )
+                                              DeviceSettings settings )
     {
         model.StopIsVisibleInContextMenu = settings.StopIsVisibleInContextMenu ;
         model.DeskName = converters.DeviceNameConverter.EmptyIfDefault ( settings.DeviceName ) ;
         model.DeskAddress = converters.DeviceAddressToULongConverter.EmptyIfDefault ( settings.DeviceAddress ) ;
-        model.ParentalLock  = settings.DeviceLocked ;
+        model.ParentalLock = settings.DeviceLocked ;
         model.Notifications = settings.NotificationsEnabled ;
         model.MaxSpeedToStopMovement = settings.MaxSpeedToStopMovement > 0
                                            ? settings.MaxSpeedToStopMovement
@@ -146,7 +151,7 @@ public class SettingsSynchronizer (
     }
 
     private static void ApplyHotkeySettingsToModel ( ISettingsViewModel model ,
-                                                     HotkeySettings     settings )
+                                                     HotkeySettings settings )
     {
         model.GlobalHotkeysEnabled = settings.GlobalHotkeysEnabled ;
         model.StandingKey          = settings.StandingKey ;
@@ -193,25 +198,33 @@ public class SettingsSynchronizer (
     {
         var (deviceName , deviceAddress) = GetNormalizedDevice ( model ) ;
         var heights = new HeightSnapshot (
-            converters.DoubleToUIntConverter.ConvertToUInt ( model.Standing ,
-                                                              AppConfiguration.Defaults.HeightStandingInCm ) ,
-            NormalizePresetName ( model.StandingName , AppConfiguration.Hotkeys.StandingName ) ,
-            converters.DoubleToUIntConverter.ConvertToUInt ( model.Seating ,
-                                                              AppConfiguration.Defaults.HeightSeatingInCm ) ,
-            NormalizePresetName ( model.SeatingName , AppConfiguration.Hotkeys.SeatingName ) ,
-            converters.DoubleToUIntConverter.ConvertToUInt ( model.Custom1 ,
-                                                              AppConfiguration.Defaults.HeightStandingInCm ) ,
-            NormalizePresetName ( model.Custom1Name , AppConfiguration.Hotkeys.Custom1Name ) ,
-            converters.DoubleToUIntConverter.ConvertToUInt ( model.Custom2 ,
-                                                              AppConfiguration.Defaults.HeightSeatingInCm ) ,
-            NormalizePresetName ( model.Custom2Name , AppConfiguration.Hotkeys.Custom2Name ) ,
-            model.MinHeight ,
-            model.MaxHeight ,
-            model.LastKnownDeskHeight ,
-            model.StandingIsVisibleInContextMenu ,
-            model.SeatingIsVisibleInContextMenu ,
-            model.Custom1IsVisibleInContextMenu ,
-            model.Custom2IsVisibleInContextMenu ) ;
+                                          converters.DoubleToUIntConverter.ConvertToUInt ( model.Standing ,
+                                                                                           AppConfiguration.Defaults
+                                                                                                           .HeightStandingInCm ) ,
+                                          NormalizePresetName ( model.StandingName ,
+                                                                AppConfiguration.Hotkeys.StandingName ) ,
+                                          converters.DoubleToUIntConverter.ConvertToUInt ( model.Seating ,
+                                                                                           AppConfiguration.Defaults
+                                                                                                           .HeightSeatingInCm ) ,
+                                          NormalizePresetName ( model.SeatingName ,
+                                                                AppConfiguration.Hotkeys.SeatingName ) ,
+                                          converters.DoubleToUIntConverter.ConvertToUInt ( model.Custom1 ,
+                                                                                           AppConfiguration.Defaults
+                                                                                                           .HeightStandingInCm ) ,
+                                          NormalizePresetName ( model.Custom1Name ,
+                                                                AppConfiguration.Hotkeys.Custom1Name ) ,
+                                          converters.DoubleToUIntConverter.ConvertToUInt ( model.Custom2 ,
+                                                                                           AppConfiguration.Defaults
+                                                                                                           .HeightSeatingInCm ) ,
+                                          NormalizePresetName ( model.Custom2Name ,
+                                                                AppConfiguration.Hotkeys.Custom2Name ) ,
+                                          model.MinHeight ,
+                                          model.MaxHeight ,
+                                          model.LastKnownDeskHeight ,
+                                          model.StandingIsVisibleInContextMenu ,
+                                          model.SeatingIsVisibleInContextMenu ,
+                                          model.Custom1IsVisibleInContextMenu ,
+                                          model.Custom2IsVisibleInContextMenu ) ;
         var device = new DeviceSnapshot ( deviceName ,
                                           deviceAddress ,
                                           model.ParentalLock ,
@@ -235,19 +248,23 @@ public class SettingsSynchronizer (
     }
 
     private static string NormalizePresetName ( string name ,
-                                               string defaultName )
+                                                string defaultName )
     {
-        return string.IsNullOrWhiteSpace ( name ) ? defaultName : name ;
+        return string.IsNullOrWhiteSpace ( name )
+                   ? defaultName
+                   : name ;
     }
 
-    private static SettingsChangeSet DetectChanges ( ISettings          settings ,
-                                                     SettingsSnapshot   snapshot )
+    private static SettingsChangeSet DetectChanges ( ISettings settings ,
+                                                     SettingsSnapshot snapshot )
     {
         var advancedChanged = settings.DeviceSettings.DeviceName    != snapshot.Device.Name ||
                               settings.DeviceSettings.DeviceAddress != snapshot.Device.Address ;
-        var lockChanged     = settings.DeviceSettings.DeviceLocked != snapshot.Device.Locked ;
-        var hotkeyChanged   = HaveHotkeysChanged ( settings.HotkeySettings , snapshot.Hotkeys ) ;
-        var heightChanged   = HaveHeightsChanged ( settings.HeightSettings , snapshot.Heights ) ;
+        var lockChanged = settings.DeviceSettings.DeviceLocked != snapshot.Device.Locked ;
+        var hotkeyChanged = HaveHotkeysChanged ( settings.HotkeySettings ,
+                                                 snapshot.Hotkeys ) ;
+        var heightChanged = HaveHeightsChanged ( settings.HeightSettings ,
+                                                 snapshot.Heights ) ;
         var otherChanged = settings.DeviceSettings.NotificationsEnabled != snapshot.Device.NotificationsEnabled ||
                            settings.DeviceSettings.StopIsVisibleInContextMenu != snapshot.Device.StopVisible ||
                            settings.DeviceSettings.MaxSpeedToStopMovement != snapshot.Device.MaxSpeedToStopMovement ||
@@ -262,7 +279,7 @@ public class SettingsSynchronizer (
                                        otherChanged ) ;
     }
 
-    private static bool HaveHotkeysChanged ( HotkeySettings  settings ,
+    private static bool HaveHotkeysChanged ( HotkeySettings settings ,
                                              HotkeySnapshot snapshot )
     {
         return settings.GlobalHotkeysEnabled != snapshot.GlobalHotkeysEnabled ||
@@ -276,37 +293,40 @@ public class SettingsSynchronizer (
                settings.Custom2Modifiers     != snapshot.Custom2Modifiers ;
     }
 
-    private static bool HaveHeightsChanged ( HeightSettings  settings ,
+    private static bool HaveHeightsChanged ( HeightSettings settings ,
                                              HeightSnapshot snapshot )
     {
-        return settings.DeskMinHeightInCm              != snapshot.MinHeight        ||
-               settings.DeskMaxHeightInCm              != snapshot.MaxHeight        ||
-               settings.StandingHeightInCm             != snapshot.Standing         ||
-               settings.StandingName                   != snapshot.StandingName     ||
-               settings.SeatingHeightInCm              != snapshot.Seating          ||
-               settings.SeatingName                    != snapshot.SeatingName      ||
-               settings.Custom1HeightInCm              != snapshot.Custom1          ||
-               settings.Custom1Name                    != snapshot.Custom1Name      ||
-               settings.Custom2HeightInCm              != snapshot.Custom2          ||
-               settings.Custom2Name                    != snapshot.Custom2Name      ||
-               settings.LastKnownDeskHeight            != snapshot.LastKnownHeight  ||
-               settings.StandingIsVisibleInContextMenu != snapshot.StandingVisible  ||
-               settings.SeatingIsVisibleInContextMenu  != snapshot.SeatingVisible   ||
-               settings.Custom1IsVisibleInContextMenu  != snapshot.Custom1Visible   ||
+        return settings.DeskMinHeightInCm              != snapshot.MinHeight       ||
+               settings.DeskMaxHeightInCm              != snapshot.MaxHeight       ||
+               settings.StandingHeightInCm             != snapshot.Standing        ||
+               settings.StandingName                   != snapshot.StandingName    ||
+               settings.SeatingHeightInCm              != snapshot.Seating         ||
+               settings.SeatingName                    != snapshot.SeatingName     ||
+               settings.Custom1HeightInCm              != snapshot.Custom1         ||
+               settings.Custom1Name                    != snapshot.Custom1Name     ||
+               settings.Custom2HeightInCm              != snapshot.Custom2         ||
+               settings.Custom2Name                    != snapshot.Custom2Name     ||
+               settings.LastKnownDeskHeight            != snapshot.LastKnownHeight ||
+               settings.StandingIsVisibleInContextMenu != snapshot.StandingVisible ||
+               settings.SeatingIsVisibleInContextMenu  != snapshot.SeatingVisible  ||
+               settings.Custom1IsVisibleInContextMenu  != snapshot.Custom1Visible  ||
                settings.Custom2IsVisibleInContextMenu  != snapshot.Custom2Visible ;
     }
 
-    private static void ApplySnapshotToSettings ( ISettings        settings ,
+    private static void ApplySnapshotToSettings ( ISettings settings ,
                                                   SettingsSnapshot snapshot )
     {
-        ApplyHeightSettings ( settings.HeightSettings , snapshot.Heights ) ;
-        ApplyDeviceSettings ( settings.DeviceSettings , snapshot.Device ) ;
-        ApplyHotkeySettings ( settings.HotkeySettings , snapshot.Hotkeys ) ;
-        settings.AppearanceSettings.ThemeName = snapshot.ThemeName ;
+        ApplyHeightSettings ( settings.HeightSettings ,
+                              snapshot.Heights ) ;
+        ApplyDeviceSettings ( settings.DeviceSettings ,
+                              snapshot.Device ) ;
+        ApplyHotkeySettings ( settings.HotkeySettings ,
+                              snapshot.Hotkeys ) ;
+        settings.AppearanceSettings.ThemeName                   = snapshot.ThemeName ;
         StoppingHeightCalculatorSettings.MaxSpeedToStopMovement = snapshot.Device.MaxSpeedToStopMovement ;
     }
 
-    private static void ApplyHeightSettings ( HeightSettings  settings ,
+    private static void ApplyHeightSettings ( HeightSettings settings ,
                                               HeightSnapshot snapshot )
     {
         settings.StandingHeightInCm             = snapshot.Standing ;
@@ -326,7 +346,7 @@ public class SettingsSynchronizer (
         settings.Custom2IsVisibleInContextMenu  = snapshot.Custom2Visible ;
     }
 
-    private static void ApplyDeviceSettings ( DeviceSettings  settings ,
+    private static void ApplyDeviceSettings ( DeviceSettings settings ,
                                               DeviceSnapshot snapshot )
     {
         settings.DeviceName                 = snapshot.Name ;
@@ -337,7 +357,7 @@ public class SettingsSynchronizer (
         settings.MaxSpeedToStopMovement     = snapshot.MaxSpeedToStopMovement ;
     }
 
-    private static void ApplyHotkeySettings ( HotkeySettings  settings ,
+    private static void ApplyHotkeySettings ( HotkeySettings settings ,
                                               HotkeySnapshot snapshot )
     {
         settings.GlobalHotkeysEnabled = snapshot.GlobalHotkeysEnabled ;
@@ -413,6 +433,21 @@ public class SettingsSynchronizer (
         settingsChanges.AdvancedSettingsChanged.OnNext ( advancedChanged ) ;
     }
 
+    private static ApplicationTheme ParseThemeName ( string themeName )
+    {
+        return Enum.TryParse < ApplicationTheme > ( themeName ,
+                                                    out var parsedTheme ) &&
+               parsedTheme is ApplicationTheme.Light or ApplicationTheme.Dark or ApplicationTheme.HighContrast
+                   ? parsedTheme
+                   : ApplicationTheme.Light ;
+    }
+
+    private ( string Name , ulong Address ) GetNormalizedDevice ( ISettingsViewModel model )
+    {
+        return ( converters.DeviceNameConverter.DefaultIfEmpty ( model.DeskName ) ,
+                 converters.DeviceAddressToULongConverter.DefaultIfEmpty ( model.DeskAddress ) ) ;
+    }
+
     private sealed record HeightSnapshot (
         uint Standing ,
         string StandingName ,
@@ -463,20 +498,5 @@ public class SettingsSynchronizer (
         bool OtherChanged )
     {
         public bool AnyChanged => AdvancedChanged || LockChanged || HotkeyChanged || HeightChanged || OtherChanged ;
-    }
-
-    private static ApplicationTheme ParseThemeName ( string themeName )
-    {
-        return Enum.TryParse < ApplicationTheme > ( themeName ,
-                                                    out var parsedTheme ) &&
-               parsedTheme is ApplicationTheme.Light or ApplicationTheme.Dark or ApplicationTheme.HighContrast
-                   ? parsedTheme
-                   : ApplicationTheme.Light ;
-    }
-
-    private ( string Name , ulong Address ) GetNormalizedDevice ( ISettingsViewModel model )
-    {
-        return ( converters.DeviceNameConverter.DefaultIfEmpty ( model.DeskName ) ,
-                 converters.DeviceAddressToULongConverter.DefaultIfEmpty ( model.DeskAddress ) ) ;
     }
 }

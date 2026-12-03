@@ -22,12 +22,12 @@ public sealed class DeskNotificationManager : IDeskNotificationManager
     private IDisposable ? _errorChangedSubscription ;
 
     public DeskNotificationManager (
-        ILogger                logger ,
-        INotifications         notifications ,
-        IErrorManager          errorManager ,
-        ISettingsManager       settingsManager ,
-        IStatusBarManager      statusBarManager ,
-        IScheduler             scheduler ,
+        ILogger logger ,
+        INotifications notifications ,
+        IErrorManager errorManager ,
+        ISettingsManager settingsManager ,
+        IStatusBarManager statusBarManager ,
+        IScheduler scheduler ,
         IDeskConnectionManager deskConnectionManager )
     {
         ArgumentNullException.ThrowIfNull ( logger ) ;
@@ -70,7 +70,8 @@ public sealed class DeskNotificationManager : IDeskNotificationManager
         _errorChangedSubscription = null ;
     }
 
-    public void Initialize ( NotifyIcon notifyIcon , CancellationToken token )
+    public void Initialize ( NotifyIcon notifyIcon ,
+                             CancellationToken token )
     {
         _errorChangedSubscription = _errorManager.ErrorChanged
                                                  .ObserveOn ( _scheduler )
@@ -80,16 +81,18 @@ public sealed class DeskNotificationManager : IDeskNotificationManager
                                     token ) ;
     }
 
-    public void ShowNotification ( string title , string message , InfoBarSeverity severity )
+    public void ShowNotification ( string title ,
+                                   string message ,
+                                   InfoBarSeverity severity )
     {
         _notifications.Show ( title ,
                               message ,
                               severity ) ;
     }
 
-    public void ShowStatusUpdate ( uint            height ,
-                                   string          title ,
-                                   string          message ,
+    public void ShowStatusUpdate ( uint height ,
+                                   string title ,
+                                   string message ,
                                    InfoBarSeverity severity )
     {
         _logger.Debug ( "Status update Height={Height} Title={Title} Message={Message} Severity={Severity}" ,

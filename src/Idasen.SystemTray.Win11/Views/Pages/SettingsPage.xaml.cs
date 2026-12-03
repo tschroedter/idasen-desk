@@ -16,7 +16,8 @@ public partial class SettingsPage : INavigableView < SettingsViewModel >
 {
     private readonly ILogger _logger ;
 
-    public SettingsPage ( SettingsViewModel viewModel , ILogger logger )
+    public SettingsPage ( SettingsViewModel viewModel ,
+                          ILogger logger )
     {
         _logger     = logger ;
         ViewModel   = viewModel ;
@@ -32,7 +33,8 @@ public partial class SettingsPage : INavigableView < SettingsViewModel >
 
     public SettingsViewModel ViewModel { get ; }
 
-    private void OnPreviewMouseWheel ( object sender , MouseWheelEventArgs e )
+    private void OnPreviewMouseWheel ( object sender ,
+                                       MouseWheelEventArgs e )
     {
         // Check if the event originated from or over a ComboBox or its parts
         var elementUnderMouse = Mouse.DirectlyOver as DependencyObject ;

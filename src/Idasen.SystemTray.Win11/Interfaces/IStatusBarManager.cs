@@ -1,5 +1,5 @@
 using Idasen.SystemTray.Win11.Utils ;
-using JetBrains.Annotations;
+using JetBrains.Annotations ;
 
 namespace Idasen.SystemTray.Win11.Interfaces ;
 
@@ -9,6 +9,6 @@ public interface IStatusBarManager
 
     void UpdateStatus ( StatusBarInfo info ) ;
 
-    [UsedImplicitly]
-    void UpdateDeskHeight ( uint      heightInMillimeters ) ;
+    [ UsedImplicitly ]
+    void UpdateDeskHeight ( uint heightInMillimeters ) ;
 }

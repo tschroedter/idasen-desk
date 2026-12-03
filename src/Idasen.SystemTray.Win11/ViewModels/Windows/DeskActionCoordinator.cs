@@ -17,7 +17,7 @@ public sealed class DeskActionCoordinator
 
     public bool IsReady ( bool mustBeConnected )
     {
-        return ! IsActionInProgress &&
+        return ! IsActionInProgress                                                  &&
                _uiDeskManager is { IsInitialize: true , IsConnected: var connected } &&
                connected == mustBeConnected ;
     }

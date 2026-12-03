@@ -10,7 +10,7 @@ public interface IBluetoothConnectionMonitor : IDisposable
     /// <summary>
     ///     Gets whether connection monitoring is currently active.
     /// </summary>
-    [UsedImplicitly]
+    [ UsedImplicitly ]
     bool IsMonitoring { get ; }
 
     /// <summary>

@@ -29,7 +29,8 @@ public partial class DynamicIconCreator : IDynamicIconCreator
     private static readonly Color  BrushDarkBlue  = ColorTranslator.FromHtml ( "#FF0048A3" ) ;
     private static readonly Color  BrushLightBlue = ColorTranslator.FromHtml ( "#FF0098F3" ) ;
 
-    public void Update ( NotifyIcon taskbarIcon , int height )
+    public void Update ( NotifyIcon taskbarIcon ,
+                         int height )
     {
         Guard.ArgumentNotNull ( taskbarIcon ,
                                 nameof ( taskbarIcon ) ) ;
@@ -46,7 +47,9 @@ public partial class DynamicIconCreator : IDynamicIconCreator
                     height ) ;
     }
 
-    private static BitmapSource CreateImageSource ( int height , double scaleX , double scaleY )
+    private static BitmapSource CreateImageSource ( int height ,
+                                                    double scaleX ,
+                                                    double scaleY )
     {
         // Height text
         var text = height.ToString ( CultureInfo.InvariantCulture ) ;
@@ -124,7 +127,9 @@ public partial class DynamicIconCreator : IDynamicIconCreator
         }
     }
 
-    private static void PushIcons ( NotifyIcon taskbarIcon , ImageSource imageSource , int value )
+    private static void PushIcons ( NotifyIcon taskbarIcon ,
+                                    ImageSource imageSource ,
+                                    int value )
     {
         if ( ! taskbarIcon.Dispatcher.CheckAccess ( ) )
         {

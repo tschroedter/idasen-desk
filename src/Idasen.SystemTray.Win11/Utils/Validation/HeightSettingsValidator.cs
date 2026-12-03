@@ -32,7 +32,9 @@ public class HeightSettingsValidator : IHeightSettingsValidator
     /// </summary>
     private const int MinPresetNameLength = 1 ;
 
-    public ValidationResult ValidateHeight ( uint height , uint minHeight , uint maxHeight )
+    public ValidationResult ValidateHeight ( uint height ,
+                                             uint minHeight ,
+                                             uint maxHeight )
     {
         var errors = new List < string > ( ) ;
 
@@ -53,7 +55,8 @@ public class HeightSettingsValidator : IHeightSettingsValidator
                    : ValidationResult.Failure ( errors ) ;
     }
 
-    public ValidationResult ValidateMinMaxConstraints ( uint minHeight , uint maxHeight )
+    public ValidationResult ValidateMinMaxConstraints ( uint minHeight ,
+                                                        uint maxHeight )
     {
         var errors = new List < string > ( ) ;
 

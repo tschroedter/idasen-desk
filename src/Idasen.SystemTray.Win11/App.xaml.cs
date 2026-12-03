@@ -93,7 +93,8 @@ public partial class App
                                                                               .AddSingleton < INavigationWindow ,
                                                                                    IdasenDeskWindow > ( ) ;
                                                                            services
-                                                                              .AddSingleton < UpdateAvailableViewModel > ( ) ;
+                                                                              .AddSingleton <
+                                                                                   UpdateAvailableViewModel > ( ) ;
                                                                            services
                                                                               .AddSingleton <
                                                                                    IdasenDeskWindowViewModel > ( ) ;
@@ -111,20 +112,36 @@ public partial class App
                                                                            services
                                                                               .AddSingleton < SettingsViewModel > ( ) ;
                                                                            services.AddSingleton < HttpClient > ( _ =>
-                                                                           {
-                                                                               var client = new HttpClient
-                                                                               {
-                                                                                   BaseAddress = new Uri ( "https://api.github.com/" ) ,
-                                                                                   Timeout     = TimeSpan.FromSeconds ( 10 )
-                                                                               } ;
-                                                                               client.DefaultRequestHeaders.UserAgent.ParseAdd ( "Idasen-Desk" ) ;
-                                                                               return client ;
-                                                                           } ) ;
-                                                                           services.AddSingleton < IUpdateAvailableState ,
-                                                                               UpdateAvailableState > ( ) ;
-                                                                           services.AddSingleton < ILatestReleaseLinkService ,
-                                                                               LatestReleaseLinkService > ( ) ;
-                                                                           services.AddHostedService < GitHubReleaseVersionService > ( ) ;
+                                                                                                                  {
+                                                                                                                      var
+                                                                                                                          client =
+                                                                                                                              new
+                                                                                                                                  HttpClient
+                                                                                                                                  {
+                                                                                                                                      BaseAddress =
+                                                                                                                                          new
+                                                                                                                                              Uri ( "https://api.github.com/" ) ,
+                                                                                                                                      Timeout =
+                                                                                                                                          TimeSpan
+                                                                                                                                             .FromSeconds ( 10 )
+                                                                                                                                  } ;
+                                                                                                                      client
+                                                                                                                         .DefaultRequestHeaders
+                                                                                                                         .UserAgent
+                                                                                                                         .ParseAdd ( "Idasen-Desk" ) ;
+                                                                                                                      return
+                                                                                                                          client ;
+                                                                                                                  } ) ;
+                                                                           services
+                                                                              .AddSingleton < IUpdateAvailableState ,
+                                                                                   UpdateAvailableState > ( ) ;
+                                                                           services
+                                                                              .AddSingleton < ILatestReleaseLinkService
+                                                                                  ,
+                                                                                   LatestReleaseLinkService > ( ) ;
+                                                                           services
+                                                                              .AddHostedService <
+                                                                                   GitHubReleaseVersionService > ( ) ;
                                                                            services
                                                                               .AddSingleton < IVersionProvider ,
                                                                                    VersionProvider > ( ) ;
@@ -316,12 +333,12 @@ public partial class App
                                                                            services
                                                                               .AddSingleton < IAvailableKeysProvider ,
                                                                                    AvailableKeysProvider > ( ) ;
-                                                                                                                                           } ).Build ( ) ;
+                                                                       } ).Build ( ) ;
 
-                                                                       private static Mutex ? _singleInstanceMutex ;
-                                                                       private static bool      _ownsSingleInstanceMutex ;
+    private static Mutex ? _singleInstanceMutex ;
+    private static bool    _ownsSingleInstanceMutex ;
 
-                                                                       private readonly ILogger _logger = LoggerProvider.CreateLogger ( AppContext.BaseDirectory ) ;
+    private readonly ILogger _logger = LoggerProvider.CreateLogger ( AppContext.BaseDirectory ) ;
 
     static App ( )
     {
@@ -373,7 +390,7 @@ public partial class App
     /// <summary>
     ///     Occurs when the application is loading.
     /// </summary>
-    private async void OnStartup ( object           sender ,
+    private async void OnStartup ( object sender ,
                                    StartupEventArgs args )
     {
         try
@@ -489,7 +506,7 @@ public partial class App
     /// <summary>
     ///     Occurs when the application is closing.
     /// </summary>
-    private async void OnExit ( object        sender ,
+    private async void OnExit ( object sender ,
                                 ExitEventArgs e )
     {
         try
@@ -516,7 +533,8 @@ public partial class App
 
         return CurrentWindow is IdasenDeskWindow deskWindow
                    ? deskWindow.TrayIcon
-                   : throw new InvalidOperationException ( $"The main window is not a {nameof ( IdasenDeskWindow )}." ) ;
+                   : throw new
+                         InvalidOperationException ( $"The main window is not a {nameof ( IdasenDeskWindow )}." ) ;
     }
 
     private static void GetBasePath ( IConfigurationBuilder c )
@@ -540,7 +558,7 @@ public partial class App
         finally
         {
             _singleInstanceMutex?.Dispose ( ) ;
-            _singleInstanceMutex = null ;
+            _singleInstanceMutex     = null ;
             _ownsSingleInstanceMutex = false ;
         }
     }

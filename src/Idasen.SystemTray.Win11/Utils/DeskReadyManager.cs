@@ -17,18 +17,18 @@ public sealed class DeskReadyManager : IDeskReadyManager
     private readonly IDeskNotificationManager _notificationManager ;
     private readonly ISettingsManager         _settingsManager ;
 
+    internal NotifyIcon ? NotifyIcon ;
+
     private bool          _disposed ;
     private IDisposable ? _finished ;
     private IDisposable ? _heightChanged ;
 
-    internal NotifyIcon ? NotifyIcon ;
-
     public DeskReadyManager (
-        ILogger                  logger ,
-        ISettingsManager         settingsManager ,
-        ITaskbarIconProvider     iconProvider ,
+        ILogger logger ,
+        ISettingsManager settingsManager ,
+        ITaskbarIconProvider iconProvider ,
         IDeskNotificationManager notificationManager ,
-        IDeskConnectionManager   connectionManager )
+        IDeskConnectionManager connectionManager )
     {
         ArgumentNullException.ThrowIfNull ( logger ) ;
         ArgumentNullException.ThrowIfNull ( settingsManager ) ;
@@ -109,7 +109,8 @@ public sealed class DeskReadyManager : IDeskReadyManager
                         nameof ( DeskReadyManager ) ) ;
     }
 
-    private void DisposeResource ( IDisposable ? resource , string resourceName )
+    private void DisposeResource ( IDisposable ? resource ,
+                                   string resourceName )
     {
         if ( resource == null )
             return ;
@@ -168,7 +169,9 @@ public sealed class DeskReadyManager : IDeskReadyManager
                                             InfoBarSeverity.Warning ).ConfigureAwait ( false ) ;
     }
 
-    private async Task NotifyAndPersistHeightAsync ( uint heightInCm , string title , InfoBarSeverity severity )
+    private async Task NotifyAndPersistHeightAsync ( uint heightInCm ,
+                                                     string title ,
+                                                     InfoBarSeverity severity )
     {
         _notificationManager.ShowStatusUpdate ( heightInCm ,
                                                 title ,

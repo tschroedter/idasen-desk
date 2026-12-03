@@ -10,29 +10,29 @@ namespace Idasen.SystemTray.Win11.Utils ;
 [ ExcludeFromCodeCoverage ]
 public class Notifications : INotifications
 {
-    private readonly ILogger                                                        _logger ;
-    private readonly ISettingsManager                                               _manager ;
+    private readonly ILogger                                                             _logger ;
+    private readonly ISettingsManager                                                    _manager ;
     private readonly Subject < ( NotificationParameters Parameters , bool AlwaysShow ) > _showSubject ;
-    private readonly IDisposable                                                    _showSubscribe ;
-    private readonly IToastService                      _toast ;
-    private readonly IVersionProvider                   _version ;
-    private          bool                               _disposedValue ;
+    private readonly IDisposable                                                         _showSubscribe ;
+    private readonly IToastService                                                       _toast ;
+    private readonly IVersionProvider                                                    _version ;
+    private          bool                                                                _disposedValue ;
 
-    public Notifications ( ILogger          logger ,
+    public Notifications ( ILogger logger ,
                            ISettingsManager manager ,
                            IVersionProvider version ,
-                           IToastService    toast )
+                           IToastService toast )
     {
-        _logger        = logger ;
-        _manager       = manager ;
-        _version       = version ;
-        _toast         = toast ;
-        _showSubject   = new Subject < ( NotificationParameters Parameters , bool AlwaysShow ) > ( ) ;
+        _logger      = logger ;
+        _manager     = manager ;
+        _version     = version ;
+        _toast       = toast ;
+        _showSubject = new Subject < ( NotificationParameters Parameters , bool AlwaysShow ) > ( ) ;
         _showSubscribe = _showSubject.Subscribe ( notification => OnShow ( notification.Parameters ,
-                                                                            notification.AlwaysShow ) ) ;
+                                                                           notification.AlwaysShow ) ) ;
     }
 
-    public INotifications Initialize ( NotifyIcon        notifyIcon ,
+    public INotifications Initialize ( NotifyIcon notifyIcon ,
                                        CancellationToken token )
     {
         _logger.Debug ( "Notifications initializing..." ) ;
@@ -47,6 +47,17 @@ public class Notifications : INotifications
     {
         Dispose ( true ) ;
         GC.SuppressFinalize ( this ) ;
+    }
+
+    public void Show ( string title ,
+                       string text ,
+                       InfoBarSeverity serverity ,
+                       bool alwaysShow = false )
+    {
+        Show ( new NotificationParameters ( title ,
+                                            text ,
+                                            serverity ) ,
+               alwaysShow ) ;
     }
 
     protected virtual void Dispose ( bool disposing )
@@ -66,18 +77,7 @@ public class Notifications : INotifications
         }
     }
 
-    public void Show ( string          title ,
-                       string          text ,
-                       InfoBarSeverity serverity ,
-                       bool            alwaysShow = false )
-    {
-        Show ( new NotificationParameters ( title ,
-                                            text ,
-                                            serverity ) ,
-               alwaysShow ) ;
-    }
-
-    public void Show ( NotificationParameters parameters,
+    public void Show ( NotificationParameters parameters ,
                        bool alwaysShow = false )
     {
         if ( _disposedValue )
@@ -107,7 +107,7 @@ public class Notifications : INotifications
         {
             _logger.Debug ( "Dispatching call on UI thread" ) ;
             appDispatcher.BeginInvoke ( new Action ( ( ) => OnShow ( parameters ,
-                                                                      alwaysShow ) ) ) ;
+                                                                     alwaysShow ) ) ) ;
             return ;
         }
 
@@ -117,29 +117,29 @@ public class Notifications : INotifications
         _toast.Show ( parameters ) ;
     }
 
-    private void StartBackgroundInitialization(CancellationToken token)
+    private void StartBackgroundInitialization ( CancellationToken token )
     {
-        Task.Run(async () =>
-                 {
-                     try
-                     {
-                         await _manager.LoadAsync(token).ConfigureAwait(false);
+        Task.Run ( async ( ) =>
+                   {
+                       try
+                       {
+                           await _manager.LoadAsync ( token ).ConfigureAwait ( false ) ;
 
-                         Show($"Idasen System Tray {_version.GetVersion()}",
-                              "Running...",
-                              InfoBarSeverity.Informational);
-                     }
-                     catch (OperationCanceledException ex)
-                     {
-                         _logger.Warning(ex,
-                                         "Notifications initialization canceled");
-                     }
-                     catch (Exception ex)
-                     {
-                         _logger.Error(ex,
-                                       "Failed to initialize notifications");
-                     }
-                 },
-                 token);
+                           Show ( $"Idasen System Tray {_version.GetVersion ( )}" ,
+                                  "Running..." ,
+                                  InfoBarSeverity.Informational ) ;
+                       }
+                       catch ( OperationCanceledException ex )
+                       {
+                           _logger.Warning ( ex ,
+                                             "Notifications initialization canceled" ) ;
+                       }
+                       catch ( Exception ex )
+                       {
+                           _logger.Error ( ex ,
+                                           "Failed to initialize notifications" ) ;
+                       }
+                   } ,
+                   token ) ;
     }
 }

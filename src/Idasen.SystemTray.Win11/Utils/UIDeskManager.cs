@@ -3,9 +3,7 @@ using System.Reactive.Concurrency ;
 using Idasen.BluetoothLE.Core ;
 using Idasen.BluetoothLE.Linak.Interfaces ;
 using Idasen.SystemTray.Win11.Interfaces ;
-using JetBrains.Annotations ;
 using Serilog ;
-using Wpf.Ui.Controls ;
 using Wpf.Ui.Tray.Controls ;
 
 namespace Idasen.SystemTray.Win11.Utils ;
@@ -13,15 +11,15 @@ namespace Idasen.SystemTray.Win11.Utils ;
 [ ExcludeFromCodeCoverage ]
 public sealed class UiDeskManager : IUiDeskManager
 {
-    private readonly IDeskConnectionManager  _deskConnectionManager ;
-    private readonly IDeskMovementManager    _deskMovementManager ;
-    private readonly IDeskReadyManager       _deskReadyManager ;
-    private readonly IHotkeyManager          _hotkeyManager ;
-    private readonly ILogger                 _logger ;
-    private readonly ISettingsManager        _manager ;
-    private readonly IDeskNotificationManager _notificationManager ;
     private readonly DeskAutoConnectCoordinator _autoConnectCoordinator ;
-    private readonly DeskHotkeyCoordinator     _hotkeyCoordinator ;
+    private readonly IDeskConnectionManager     _deskConnectionManager ;
+    private readonly IDeskMovementManager       _deskMovementManager ;
+    private readonly IDeskReadyManager          _deskReadyManager ;
+    private readonly DeskHotkeyCoordinator      _hotkeyCoordinator ;
+    private readonly IHotkeyManager             _hotkeyManager ;
+    private readonly ILogger                    _logger ;
+    private readonly ISettingsManager           _manager ;
+    private readonly IDeskNotificationManager   _notificationManager ;
 
     private bool         _disposed ;
     private NotifyIcon ? _notifyIcon ;
@@ -30,18 +28,18 @@ public sealed class UiDeskManager : IUiDeskManager
     private CancellationTokenSource ? _tokenSource ;
 
     public UiDeskManager (
-        ILogger                  logger ,
-        ISettingsManager         manager ,
-        IScheduler               scheduler ,
-        IErrorManager            errorManager ,
-        IObserveSettingsChanges  settingsChanges ,
-        IHotkeyManager           hotkeyManager ,
-        IDeskMovementManager     deskMovementManager ,
-        IDeskConnectionManager   deskConnectionManager ,
+        ILogger logger ,
+        ISettingsManager manager ,
+        IScheduler scheduler ,
+        IErrorManager errorManager ,
+        IObserveSettingsChanges settingsChanges ,
+        IHotkeyManager hotkeyManager ,
+        IDeskMovementManager deskMovementManager ,
+        IDeskConnectionManager deskConnectionManager ,
         IDeskNotificationManager notificationManager ,
-        IDeskReadyManager        deskReadyManager ,
-        IUiDispatcher            uiDispatcher ,
-        IAsyncDelay              asyncDelay )
+        IDeskReadyManager deskReadyManager ,
+        IUiDispatcher uiDispatcher ,
+        IAsyncDelay asyncDelay )
     {
         Guard.ArgumentNotNull ( logger ,
                                 nameof ( logger ) ) ;
@@ -127,9 +125,9 @@ public sealed class UiDeskManager : IUiDeskManager
                           nameof ( _tokenSource ) ) ;
 
         // Clear references
-        _tokenSource             = null ;
-        _token                   = CancellationToken.None ;
-        _notifyIcon              = null ;
+        _tokenSource = null ;
+        _token       = CancellationToken.None ;
+        _notifyIcon  = null ;
 
         _logger.Information ( "{TypeName} disposed successfully" ,
                               nameof ( UiDeskManager ) ) ;
@@ -316,7 +314,8 @@ public sealed class UiDeskManager : IUiDeskManager
         }
     }
 
-    private void DisposeResource ( IDisposable ? resource , string resourceName )
+    private void DisposeResource ( IDisposable ? resource ,
+                                   string resourceName )
     {
         if ( resource == null )
             return ;
@@ -374,7 +373,8 @@ public sealed class UiDeskManager : IUiDeskManager
         return Task.CompletedTask ;
     }
 
-    private void OnDeskReady ( object ? sender , IDesk desk )
+    private void OnDeskReady ( object ? sender ,
+                               IDesk desk )
     {
         _deskReadyManager.OnDeskReady ( desk ) ;
     }

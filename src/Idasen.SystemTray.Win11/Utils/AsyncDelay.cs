@@ -4,8 +4,10 @@ namespace Idasen.SystemTray.Win11.Utils ;
 
 public sealed class AsyncDelay : IAsyncDelay
 {
-    public Task DelayAsync ( TimeSpan delay , CancellationToken token )
+    public Task DelayAsync ( TimeSpan delay ,
+                             CancellationToken token )
     {
-        return Task.Delay ( delay , token ) ;
+        return Task.Delay ( delay ,
+                            token ) ;
     }
 }

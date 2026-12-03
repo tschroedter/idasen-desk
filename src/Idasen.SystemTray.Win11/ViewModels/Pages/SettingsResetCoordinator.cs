@@ -5,10 +5,10 @@ namespace Idasen.SystemTray.Win11.ViewModels.Pages ;
 
 public sealed class SettingsResetCoordinator
 {
-    private readonly ILoggingSettingsManager _settingsManager ;
-    private readonly ILogger _logger ;
     private readonly Func < CancellationToken , Task > _loadSettings ;
-    private readonly Action < bool > _setLoading ;
+    private readonly ILogger                           _logger ;
+    private readonly Action < bool >                   _setLoading ;
+    private readonly ILoggingSettingsManager           _settingsManager ;
 
     public SettingsResetCoordinator (
         ILoggingSettingsManager settingsManager ,
@@ -17,9 +17,9 @@ public sealed class SettingsResetCoordinator
         Action < bool > setLoading )
     {
         _settingsManager = settingsManager ?? throw new ArgumentNullException ( nameof ( settingsManager ) ) ;
-        _logger = logger ?? throw new ArgumentNullException ( nameof ( logger ) ) ;
-        _loadSettings = loadSettings ?? throw new ArgumentNullException ( nameof ( loadSettings ) ) ;
-        _setLoading = setLoading ?? throw new ArgumentNullException ( nameof ( setLoading ) ) ;
+        _logger          = logger          ?? throw new ArgumentNullException ( nameof ( logger ) ) ;
+        _loadSettings    = loadSettings    ?? throw new ArgumentNullException ( nameof ( loadSettings ) ) ;
+        _setLoading      = setLoading      ?? throw new ArgumentNullException ( nameof ( setLoading ) ) ;
     }
 
     public async Task ResetAsync ( Func < Task < bool > > confirmReset )
@@ -37,7 +37,8 @@ public sealed class SettingsResetCoordinator
         }
         catch ( Exception ex )
         {
-            _logger.Error ( ex , "Failed to reset settings" ) ;
+            _logger.Error ( ex ,
+                            "Failed to reset settings" ) ;
         }
         finally
         {

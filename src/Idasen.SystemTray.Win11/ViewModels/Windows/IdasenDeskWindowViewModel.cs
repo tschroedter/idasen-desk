@@ -8,7 +8,6 @@ using System.Windows.Input ;
 using Idasen.SystemTray.Win11.Interfaces ;
 using Idasen.SystemTray.Win11.Utils ;
 using Idasen.SystemTray.Win11.ViewModels.Pages ;
-using Idasen.SystemTray.Win11.Views.Pages ;
 using Wpf.Ui.Controls ;
 using ILogger = Serilog.ILogger ;
 using MenuItem = Wpf.Ui.Controls.MenuItem ;
@@ -21,12 +20,14 @@ namespace Idasen.SystemTray.Win11.ViewModels.Windows ;
 [ ExcludeFromCodeCoverage ]
 public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDisposable
 {
-    private const string DisconnectLiteral = "Disconnect" ;
+    private const string DisconnectLiteral                  = "Disconnect" ;
     private const string DoYouWantToMoveTheDeskIntoPosition = "Do you want to move the desk into the {0} position?" ;
 
 
     private static readonly CompositeFormat DoYouWantToMoveTheDeskIntoPositionFormat =
         CompositeFormat.Parse ( DoYouWantToMoveTheDeskIntoPosition ) ;
+
+    private readonly DeskActionCoordinator _actionCoordinator ;
 
     private readonly NavigationViewItem ? _closeWindowViewItem ;
     private readonly NavigationViewItem ? _connectViewItem ;
@@ -37,18 +38,20 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
 
     private readonly ILogger _logger ;
 
-    private readonly MenuItem                _menuItemConnect ;
-    private readonly MenuItem                _menuItemCustom1 ;
-    private readonly MenuItem                _menuItemCustom2 ;
-    private readonly MenuItem                _menuItemDisconnect ;
-    private readonly MenuItem                _menuItemHide ;
-    private readonly MenuItem                _menuItemShow ;
-    private readonly MenuItem                _menuItemSit ;
-    private readonly MenuItem                _menuItemStand ;
-    private readonly MenuItem                _menuItemStop ;
-    private readonly IScheduler              _scheduler ;
-    private readonly IObserveSettingsChanges _settingsChanges ;
-    private readonly ISettingsManager        _settingsManager ;
+    private readonly MenuItem                  _menuItemConnect ;
+    private readonly MenuItem                  _menuItemCustom1 ;
+    private readonly MenuItem                  _menuItemCustom2 ;
+    private readonly MenuItem                  _menuItemDisconnect ;
+    private readonly MenuItem                  _menuItemHide ;
+    private readonly MenuItem                  _menuItemShow ;
+    private readonly MenuItem                  _menuItemSit ;
+    private readonly MenuItem                  _menuItemStand ;
+    private readonly MenuItem                  _menuItemStop ;
+    private readonly DeskNavigationMenu        _navigationMenu ;
+    private readonly IScheduler                _scheduler ;
+    private readonly DeskSettingsChangeHandler _settingsChangeHandler ;
+    private readonly IObserveSettingsChanges   _settingsChanges ;
+    private readonly ISettingsManager          _settingsManager ;
 
     // Cached commands
     private readonly NavigationViewItem ? _sitViewItem ;
@@ -57,11 +60,6 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
     private readonly StatusBarInfoViewModelBase _statusBarInfoViewModel ;
     private readonly NavigationViewItem ?       _stopViewItem ;
     private readonly IUiDeskManager             _uiDeskManager ;
-    private readonly UpdateAvailableViewModel   _updateAvailableViewModel ;
-
-    private readonly DeskActionCoordinator _actionCoordinator ;
-    private readonly DeskNavigationMenu _navigationMenu ;
-    private readonly DeskSettingsChangeHandler _settingsChangeHandler ;
 
     [ ObservableProperty ] private string _applicationTitle = "Idasen Desk" ;
 
@@ -89,37 +87,37 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
                                        UpdateAvailableViewModel updateAvailableViewModel ,
                                        Func < TimerCallback , object ? , TimeSpan , TimeSpan , ITimer > timerFactory )
     {
-        _logger                    = logger ;
-        _uiDeskManager             = uiDeskManager ;
-        _settingsChanges           = settingsChanges ;
-        _scheduler                 = scheduler ;
-        _settingsManager           = settingsManager ;
-        _updateAvailableViewModel = updateAvailableViewModel ;
-        _actionCoordinator         = new DeskActionCoordinator ( _uiDeskManager ) ;
+        _logger                  = logger ;
+        _uiDeskManager           = uiDeskManager ;
+        _settingsChanges         = settingsChanges ;
+        _scheduler               = scheduler ;
+        _settingsManager         = settingsManager ;
+        UpdateAvailableViewModel = updateAvailableViewModel ;
+        _actionCoordinator       = new DeskActionCoordinator ( _uiDeskManager ) ;
 
         _navigationMenu = new DeskNavigationMenu (
-            _settingsManager ,
-            OnClickSitViewItem ,
-            OnClickStandViewItem ,
-            OnClickCustom1ViewItem ,
-            OnClickCustom2ViewItem ,
-            OnClickStopViewItem ,
-            OnClickConnectViewItem ,
-            OnClickDisconnectViewItem ,
-            OnClickCloseViewItem ,
-            OnClickExit ) ;
+                                                  _settingsManager ,
+                                                  OnClickSitViewItem ,
+                                                  OnClickStandViewItem ,
+                                                  OnClickCustom1ViewItem ,
+                                                  OnClickCustom2ViewItem ,
+                                                  OnClickStopViewItem ,
+                                                  OnClickConnectViewItem ,
+                                                  OnClickDisconnectViewItem ,
+                                                  OnClickCloseViewItem ,
+                                                  OnClickExit ) ;
 
-        _sitViewItem = _navigationMenu.SitViewItem ;
-        _standViewItem = _navigationMenu.StandViewItem ;
-        _custom1ViewItem = _navigationMenu.Custom1ViewItem ;
-        _custom2ViewItem = _navigationMenu.Custom2ViewItem ;
-        _stopViewItem = _navigationMenu.StopViewItem ;
-        _connectViewItem = _navigationMenu.ConnectViewItem ;
-        _disconnectViewItem = _navigationMenu.DisconnectViewItem ;
+        _sitViewItem         = _navigationMenu.SitViewItem ;
+        _standViewItem       = _navigationMenu.StandViewItem ;
+        _custom1ViewItem     = _navigationMenu.Custom1ViewItem ;
+        _custom2ViewItem     = _navigationMenu.Custom2ViewItem ;
+        _stopViewItem        = _navigationMenu.StopViewItem ;
+        _connectViewItem     = _navigationMenu.ConnectViewItem ;
+        _disconnectViewItem  = _navigationMenu.DisconnectViewItem ;
         _closeWindowViewItem = _navigationMenu.CloseWindowViewItem ;
-        _exitViewItem = _navigationMenu.ExitViewItem ;
+        _exitViewItem        = _navigationMenu.ExitViewItem ;
 
-        _menuItems = _navigationMenu.MenuItems ;
+        _menuItems       = _navigationMenu.MenuItems ;
         _footerMenuItems = _navigationMenu.FooterMenuItems ;
 
         // Cache commands
@@ -243,10 +241,10 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
                                                    } ;
 
         _settingsChangeHandler = new DeskSettingsChangeHandler ( _settingsChanges ,
-                                                                  _scheduler ,
-                                                                  _uiDeskManager ,
-                                                                  _logger ,
-                                                                  UpdateNavigationViewItemNames ) ;
+                                                                 _scheduler ,
+                                                                 _uiDeskManager ,
+                                                                 _logger ,
+                                                                 UpdateNavigationViewItemNames ) ;
     }
 
     /// <summary>
@@ -259,7 +257,7 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
     /// </summary>
     public ICommand HideSettingsCommand { get ; }
 
-    public UpdateAvailableViewModel UpdateAvailableViewModel => _updateAvailableViewModel ;
+    public UpdateAvailableViewModel UpdateAvailableViewModel { get ; }
 
     public async ValueTask DisposeAsync ( )
     {
@@ -286,7 +284,7 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
         _settingsChangeHandler.Dispose ( ) ;
 
         _statusBarInfoViewModel.Dispose ( ) ;
-        _updateAvailableViewModel.Dispose ( ) ;
+        UpdateAvailableViewModel.Dispose ( ) ;
 
         GC.SuppressFinalize ( this ) ;
     }
@@ -356,12 +354,14 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
         return IsReady ( true ) ;
     }
 
-    private void OnClickExit ( object sender , MouseButtonEventArgs e )
+    private void OnClickExit ( object sender ,
+                               MouseButtonEventArgs e )
     {
         DoExitApplication ( e ) ;
     }
 
-    private void OnClickCloseViewItem ( object sender , MouseButtonEventArgs e )
+    private void OnClickCloseViewItem ( object sender ,
+                                        MouseButtonEventArgs e )
     {
         DoHideWindow ( ) ;
     }
@@ -425,7 +425,10 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
     }
 
     // Generic helper to show a confirmation and run an async action if confirmed
-    private void ConfirmAndExecute ( string title , string content , string primaryButtonText , Func < Task > action )
+    private void ConfirmAndExecute ( string title ,
+                                     string content ,
+                                     string primaryButtonText ,
+                                     Func < Task > action )
     {
         if ( ! _actionCoordinator.CanStartAction ) return ;
 
@@ -452,7 +455,8 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
         WithBusyGuard ( action ) ;
     }
 
-    private void OnClickSitViewItem ( object sender , RoutedEventArgs e )
+    private void OnClickSitViewItem ( object sender ,
+                                      RoutedEventArgs e )
     {
         var positionName = _settingsManager.CurrentSettings.HeightSettings.SeatingName ;
 
@@ -464,7 +468,8 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
                             ( ) => _uiDeskManager.SitAsync ( ) ) ;
     }
 
-    private void OnClickStandViewItem ( object sender , RoutedEventArgs e )
+    private void OnClickStandViewItem ( object sender ,
+                                        RoutedEventArgs e )
     {
         var positionName = _settingsManager.CurrentSettings.HeightSettings.StandingName ;
 
@@ -476,7 +481,8 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
                             ( ) => _uiDeskManager.StandAsync ( ) ) ;
     }
 
-    private void OnClickCustom1ViewItem ( object sender , RoutedEventArgs e )
+    private void OnClickCustom1ViewItem ( object sender ,
+                                          RoutedEventArgs e )
     {
         var positionName = _settingsManager.CurrentSettings.HeightSettings.Custom1Name ;
 
@@ -488,7 +494,8 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
                             ( ) => _uiDeskManager.Custom1Async ( ) ) ;
     }
 
-    private void OnClickCustom2ViewItem ( object sender , RoutedEventArgs e )
+    private void OnClickCustom2ViewItem ( object sender ,
+                                          RoutedEventArgs e )
     {
         var positionName = _settingsManager.CurrentSettings.HeightSettings.Custom2Name ;
 
@@ -500,12 +507,14 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
                             ( ) => _uiDeskManager.Custom2Async ( ) ) ;
     }
 
-    private void OnClickStopViewItem ( object sender , RoutedEventArgs e )
+    private void OnClickStopViewItem ( object sender ,
+                                       RoutedEventArgs e )
     {
         ExecuteAsync ( ( ) => _uiDeskManager.StopAsync ( ) ) ;
     }
 
-    private void OnClickConnectViewItem ( object sender , RoutedEventArgs e )
+    private void OnClickConnectViewItem ( object sender ,
+                                          RoutedEventArgs e )
     {
         ConfirmAndExecute ( "Connect ?" ,
                             "Do you want to connect to the desk?" ,
@@ -513,7 +522,8 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
                             ( ) => _uiDeskManager.AutoConnectAsync ( ) ) ;
     }
 
-    private void OnClickDisconnectViewItem ( object sender , RoutedEventArgs e )
+    private void OnClickDisconnectViewItem ( object sender ,
+                                             RoutedEventArgs e )
     {
         ConfirmAndExecute ( "Disconnect ?" ,
                             "Do you want to disconnect from the desk?" ,
@@ -553,7 +563,8 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
         return this ;
     }
 
-    private void OnContextMenuOpened ( object sender , EventArgs e )
+    private void OnContextMenuOpened ( object sender ,
+                                       EventArgs e )
     {
         _logger.Debug ( "Context menu is about to be opened." ) ;
 
@@ -632,5 +643,4 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
 
         _logger.Debug ( "Navigation view item names updated" ) ;
     }
-
 }

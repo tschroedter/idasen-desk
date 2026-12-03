@@ -40,9 +40,9 @@ public sealed class HotkeyManager : IHotkeyManager
     private bool _disposed ;
 
     public HotkeyManager (
-        ILogger          logger ,
+        ILogger logger ,
         ISettingsManager settingsManager ,
-        INotifications   notifications )
+        INotifications notifications )
     {
         ArgumentNullException.ThrowIfNull ( logger ) ;
         ArgumentNullException.ThrowIfNull ( settingsManager ) ;
@@ -172,7 +172,9 @@ public sealed class HotkeyManager : IHotkeyManager
                                              firstException ) ;
     }
 
-    private void SafeAddOrReplaceHotkey ( string name , KeyGesture gesture , EventHandler < HotkeyEventArgs > handler )
+    private void SafeAddOrReplaceHotkey ( string name ,
+                                          KeyGesture gesture ,
+                                          EventHandler < HotkeyEventArgs > handler )
     {
         try
         {
@@ -227,7 +229,8 @@ public sealed class HotkeyManager : IHotkeyManager
         }
     }
 
-    private void HotkeyManager_HotkeyAlreadyRegistered ( object ? sender , HotkeyAlreadyRegisteredEventArgs e )
+    private void HotkeyManager_HotkeyAlreadyRegistered ( object ? sender ,
+                                                         HotkeyAlreadyRegisteredEventArgs e )
     {
         _logger.Warning ( "The hotkey {Name} is already registered by another application" ,
                           e.Name ) ;
@@ -281,8 +284,8 @@ public sealed class HotkeyManager : IHotkeyManager
     /// <summary>
     ///     Creates a KeyGesture from key and modifier strings, with fallback to default gesture.
     /// </summary>
-    private KeyGesture CreateKeyGesture ( string     keyString ,
-                                          string     modifierString ,
+    private KeyGesture CreateKeyGesture ( string keyString ,
+                                          string modifierString ,
                                           KeyGesture defaultGesture )
     {
         try
@@ -304,7 +307,8 @@ public sealed class HotkeyManager : IHotkeyManager
         }
     }
 
-    private void OnGlobalHotKeyStanding ( object ? sender , HotkeyEventArgs e )
+    private void OnGlobalHotKeyStanding ( object ? sender ,
+                                          HotkeyEventArgs e )
     {
         try
         {
@@ -319,7 +323,8 @@ public sealed class HotkeyManager : IHotkeyManager
         }
     }
 
-    private void OnGlobalHotKeySeating ( object ? sender , HotkeyEventArgs e )
+    private void OnGlobalHotKeySeating ( object ? sender ,
+                                         HotkeyEventArgs e )
     {
         try
         {
@@ -334,7 +339,8 @@ public sealed class HotkeyManager : IHotkeyManager
         }
     }
 
-    private void OnGlobalHotKeyCustom1 ( object ? sender , HotkeyEventArgs e )
+    private void OnGlobalHotKeyCustom1 ( object ? sender ,
+                                         HotkeyEventArgs e )
     {
         try
         {
@@ -349,7 +355,8 @@ public sealed class HotkeyManager : IHotkeyManager
         }
     }
 
-    private void OnGlobalHotKeyCustom2 ( object ? sender , HotkeyEventArgs e )
+    private void OnGlobalHotKeyCustom2 ( object ? sender ,
+                                         HotkeyEventArgs e )
     {
         try
         {

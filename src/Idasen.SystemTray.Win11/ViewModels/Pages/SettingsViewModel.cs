@@ -22,15 +22,15 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
     private const string KeyNameControl = "Control" ;
 
     private readonly IAvailableKeysProvider _availableKeysProvider ;
-    private readonly SettingsValidationCoordinator _validationCoordinator ;
-    private readonly SettingsPersistenceCoordinator _persistenceCoordinator ;
-    private readonly SettingsResetCoordinator _resetCoordinator ;
 
-    private readonly ILogger                  _logger ;
-    private readonly IMainWindow              _mainWindow ;
-    private readonly IScheduler               _scheduler ;
-    private readonly ISettingsService         _settingsService ;
-    private readonly IApplicationThemeManager _themeManager ;
+    private readonly ILogger                        _logger ;
+    private readonly IMainWindow                    _mainWindow ;
+    private readonly SettingsPersistenceCoordinator _persistenceCoordinator ;
+    private readonly SettingsResetCoordinator       _resetCoordinator ;
+    private readonly IScheduler                     _scheduler ;
+    private readonly ISettingsService               _settingsService ;
+    private readonly IApplicationThemeManager       _themeManager ;
+    private readonly SettingsValidationCoordinator  _validationCoordinator ;
 
     private bool _disposed ;
 
@@ -38,12 +38,12 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
     private bool _isLoadingSettings ;
 
     public SettingsViewModel (
-        ILogger                  logger ,
-        ISettingsService         settingsService ,
-        IScheduler               scheduler ,
+        ILogger logger ,
+        ISettingsService settingsService ,
+        IScheduler scheduler ,
         IApplicationThemeManager themeManager ,
-        IMainWindow              mainWindow ,
-        IAvailableKeysProvider   availableKeysProvider )
+        IMainWindow mainWindow ,
+        IAvailableKeysProvider availableKeysProvider )
     {
         _logger                = logger ;
         _settingsService       = settingsService ;
@@ -51,7 +51,8 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
         _themeManager          = themeManager ;
         _mainWindow            = mainWindow ;
         _availableKeysProvider = availableKeysProvider ;
-        _validationCoordinator = new SettingsValidationCoordinator ( _settingsService.HeightValidator , _logger ) ;
+        _validationCoordinator = new SettingsValidationCoordinator ( _settingsService.HeightValidator ,
+                                                                     _logger ) ;
         _persistenceCoordinator = new SettingsPersistenceCoordinator ( _settingsService.Synchronizer ,
                                                                        _settingsService.SettingsManager ,
                                                                        _mainWindow ,
@@ -59,9 +60,9 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
                                                                        _logger ,
                                                                        ( ) => _isLoadingSettings ) ;
         _resetCoordinator = new SettingsResetCoordinator ( _settingsService.SettingsManager ,
-                                                          _logger ,
-                                                          LoadAndApplySettings ,
-                                                          isLoading => _isLoadingSettings = isLoading ) ;
+                                                           _logger ,
+                                                           LoadAndApplySettings ,
+                                                           isLoading => _isLoadingSettings = isLoading ) ;
 
         // Initialize properties with default values
         AppVersion                     = string.Empty ;
@@ -113,74 +114,110 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
 
     public bool StandingControl
     {
-        get => HotkeyModifierController.Contains ( StandingModifiers , KeyNameControl ) ;
-        set => StandingModifiers = HotkeyModifierController.Update ( StandingModifiers , KeyNameControl , value ) ;
+        get => HotkeyModifierController.Contains ( StandingModifiers ,
+                                                   KeyNameControl ) ;
+        set => StandingModifiers = HotkeyModifierController.Update ( StandingModifiers ,
+                                                                     KeyNameControl ,
+                                                                     value ) ;
     }
 
     public bool StandingAlt
     {
-        get => HotkeyModifierController.Contains ( StandingModifiers , KeyNameAlt ) ;
-        set => StandingModifiers = HotkeyModifierController.Update ( StandingModifiers , KeyNameAlt , value ) ;
+        get => HotkeyModifierController.Contains ( StandingModifiers ,
+                                                   KeyNameAlt ) ;
+        set => StandingModifiers = HotkeyModifierController.Update ( StandingModifiers ,
+                                                                     KeyNameAlt ,
+                                                                     value ) ;
     }
 
     public bool StandingShift
     {
-        get => HotkeyModifierController.Contains ( StandingModifiers , KeyNameShift ) ;
-        set => StandingModifiers = HotkeyModifierController.Update ( StandingModifiers , KeyNameShift , value ) ;
+        get => HotkeyModifierController.Contains ( StandingModifiers ,
+                                                   KeyNameShift ) ;
+        set => StandingModifiers = HotkeyModifierController.Update ( StandingModifiers ,
+                                                                     KeyNameShift ,
+                                                                     value ) ;
     }
 
     public bool SeatingControl
     {
-        get => HotkeyModifierController.Contains ( SeatingModifiers , KeyNameControl ) ;
-        set => SeatingModifiers = HotkeyModifierController.Update ( SeatingModifiers , KeyNameControl , value ) ;
+        get => HotkeyModifierController.Contains ( SeatingModifiers ,
+                                                   KeyNameControl ) ;
+        set => SeatingModifiers = HotkeyModifierController.Update ( SeatingModifiers ,
+                                                                    KeyNameControl ,
+                                                                    value ) ;
     }
 
     public bool SeatingAlt
     {
-        get => HotkeyModifierController.Contains ( SeatingModifiers , KeyNameAlt ) ;
-        set => SeatingModifiers = HotkeyModifierController.Update ( SeatingModifiers , KeyNameAlt , value ) ;
+        get => HotkeyModifierController.Contains ( SeatingModifiers ,
+                                                   KeyNameAlt ) ;
+        set => SeatingModifiers = HotkeyModifierController.Update ( SeatingModifiers ,
+                                                                    KeyNameAlt ,
+                                                                    value ) ;
     }
 
     public bool SeatingShift
     {
-        get => HotkeyModifierController.Contains ( SeatingModifiers , KeyNameShift ) ;
-        set => SeatingModifiers = HotkeyModifierController.Update ( SeatingModifiers , KeyNameShift , value ) ;
+        get => HotkeyModifierController.Contains ( SeatingModifiers ,
+                                                   KeyNameShift ) ;
+        set => SeatingModifiers = HotkeyModifierController.Update ( SeatingModifiers ,
+                                                                    KeyNameShift ,
+                                                                    value ) ;
     }
 
     public bool Custom1Control
     {
-        get => HotkeyModifierController.Contains ( Custom1Modifiers , KeyNameControl ) ;
-        set => Custom1Modifiers = HotkeyModifierController.Update ( Custom1Modifiers , KeyNameControl , value ) ;
+        get => HotkeyModifierController.Contains ( Custom1Modifiers ,
+                                                   KeyNameControl ) ;
+        set => Custom1Modifiers = HotkeyModifierController.Update ( Custom1Modifiers ,
+                                                                    KeyNameControl ,
+                                                                    value ) ;
     }
 
     public bool Custom1Alt
     {
-        get => HotkeyModifierController.Contains ( Custom1Modifiers , KeyNameAlt ) ;
-        set => Custom1Modifiers = HotkeyModifierController.Update ( Custom1Modifiers , KeyNameAlt , value ) ;
+        get => HotkeyModifierController.Contains ( Custom1Modifiers ,
+                                                   KeyNameAlt ) ;
+        set => Custom1Modifiers = HotkeyModifierController.Update ( Custom1Modifiers ,
+                                                                    KeyNameAlt ,
+                                                                    value ) ;
     }
 
     public bool Custom1Shift
     {
-        get => HotkeyModifierController.Contains ( Custom1Modifiers , KeyNameShift ) ;
-        set => Custom1Modifiers = HotkeyModifierController.Update ( Custom1Modifiers , KeyNameShift , value ) ;
+        get => HotkeyModifierController.Contains ( Custom1Modifiers ,
+                                                   KeyNameShift ) ;
+        set => Custom1Modifiers = HotkeyModifierController.Update ( Custom1Modifiers ,
+                                                                    KeyNameShift ,
+                                                                    value ) ;
     }
 
     public bool Custom2Control
     {
-        get => HotkeyModifierController.Contains ( Custom2Modifiers , KeyNameControl ) ;
-        set => Custom2Modifiers = HotkeyModifierController.Update ( Custom2Modifiers , KeyNameControl , value ) ;
+        get => HotkeyModifierController.Contains ( Custom2Modifiers ,
+                                                   KeyNameControl ) ;
+        set => Custom2Modifiers = HotkeyModifierController.Update ( Custom2Modifiers ,
+                                                                    KeyNameControl ,
+                                                                    value ) ;
     }
 
     public bool Custom2Alt
     {
-        get => HotkeyModifierController.Contains ( Custom2Modifiers , KeyNameAlt ) ;
-        set => Custom2Modifiers = HotkeyModifierController.Update ( Custom2Modifiers , KeyNameAlt , value ) ;
+        get => HotkeyModifierController.Contains ( Custom2Modifiers ,
+                                                   KeyNameAlt ) ;
+        set => Custom2Modifiers = HotkeyModifierController.Update ( Custom2Modifiers ,
+                                                                    KeyNameAlt ,
+                                                                    value ) ;
     }
 
     public bool Custom2Shift
     {
-        get => HotkeyModifierController.Contains ( Custom2Modifiers , KeyNameShift ) ;
-        set => Custom2Modifiers = HotkeyModifierController.Update ( Custom2Modifiers , KeyNameShift , value ) ;
+        get => HotkeyModifierController.Contains ( Custom2Modifiers ,
+                                                   KeyNameShift ) ;
+        set => Custom2Modifiers = HotkeyModifierController.Update ( Custom2Modifiers ,
+                                                                    KeyNameShift ,
+                                                                    value ) ;
     }
 
 
@@ -259,38 +296,40 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
     partial void OnStandingModifiersChanged ( string value )
     {
         NotifyModifierProperties ( value ,
-                                  nameof ( StandingControl ) ,
-                                  nameof ( StandingAlt ) ,
-                                  nameof ( StandingShift ) ) ;
+                                   nameof ( StandingControl ) ,
+                                   nameof ( StandingAlt ) ,
+                                   nameof ( StandingShift ) ) ;
     }
 
     partial void OnSeatingModifiersChanged ( string value )
     {
         NotifyModifierProperties ( value ,
-                                  nameof ( SeatingControl ) ,
-                                  nameof ( SeatingAlt ) ,
-                                  nameof ( SeatingShift ) ) ;
+                                   nameof ( SeatingControl ) ,
+                                   nameof ( SeatingAlt ) ,
+                                   nameof ( SeatingShift ) ) ;
     }
 
     partial void OnCustom1ModifiersChanged ( string value )
     {
         NotifyModifierProperties ( value ,
-                                  nameof ( Custom1Control ) ,
-                                  nameof ( Custom1Alt ) ,
-                                  nameof ( Custom1Shift ) ) ;
+                                   nameof ( Custom1Control ) ,
+                                   nameof ( Custom1Alt ) ,
+                                   nameof ( Custom1Shift ) ) ;
     }
 
     partial void OnCustom2ModifiersChanged ( string value )
     {
         NotifyModifierProperties ( value ,
-                                  nameof ( Custom2Control ) ,
-                                  nameof ( Custom2Alt ) ,
-                                  nameof ( Custom2Shift ) ) ;
+                                   nameof ( Custom2Control ) ,
+                                   nameof ( Custom2Alt ) ,
+                                   nameof ( Custom2Shift ) ) ;
     }
 
-    private void NotifyModifierProperties ( string value , params string [ ] propertyNames )
+    private void NotifyModifierProperties ( string value ,
+                                            params string [ ] propertyNames )
     {
-        _logger.Debug ( "Hotkey modifiers changed: {Value}" , value ) ;
+        _logger.Debug ( "Hotkey modifiers changed: {Value}" ,
+                        value ) ;
 
         foreach ( var propertyName in propertyNames )
             OnPropertyChanged ( propertyName ) ;
@@ -318,7 +357,8 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
             SettingsFileFullPath = _settingsService.SettingsManager.SettingsFileName ;
             LogFolderPath        = LoggingFile.Path ;
 
-            _persistenceCoordinator.Start ( this , this ) ;
+            _persistenceCoordinator.Start ( this ,
+                                            this ) ;
         }
         finally
         {
@@ -381,35 +421,83 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
         return result == UiMessageBoxResult.Primary ;
     }
 
-    partial void OnMinHeightChanged ( uint value ) =>
-        _validationCoordinator.ValidateMinMax ( _isLoadingSettings , value , MaxHeight ) ;
+    partial void OnMinHeightChanged ( uint value )
+    {
+        _validationCoordinator.ValidateMinMax ( _isLoadingSettings ,
+                                                value ,
+                                                MaxHeight ) ;
+    }
 
-    partial void OnMaxHeightChanged ( uint value ) =>
-        _validationCoordinator.ValidateMinMax ( _isLoadingSettings , MinHeight , value ) ;
+    partial void OnMaxHeightChanged ( uint value )
+    {
+        _validationCoordinator.ValidateMinMax ( _isLoadingSettings ,
+                                                MinHeight ,
+                                                value ) ;
+    }
 
-    partial void OnStandingChanged ( uint value ) =>
-        _validationCoordinator.ValidateHeight ( _isLoadingSettings , value , MinHeight , MaxHeight , "standing" ) ;
+    partial void OnStandingChanged ( uint value )
+    {
+        _validationCoordinator.ValidateHeight ( _isLoadingSettings ,
+                                                value ,
+                                                MinHeight ,
+                                                MaxHeight ,
+                                                "standing" ) ;
+    }
 
-    partial void OnSeatingChanged ( uint value ) =>
-        _validationCoordinator.ValidateHeight ( _isLoadingSettings , value , MinHeight , MaxHeight , "seating" ) ;
+    partial void OnSeatingChanged ( uint value )
+    {
+        _validationCoordinator.ValidateHeight ( _isLoadingSettings ,
+                                                value ,
+                                                MinHeight ,
+                                                MaxHeight ,
+                                                "seating" ) ;
+    }
 
-    partial void OnCustom1Changed ( uint value ) =>
-        _validationCoordinator.ValidateHeight ( _isLoadingSettings , value , MinHeight , MaxHeight , "custom 1" ) ;
+    partial void OnCustom1Changed ( uint value )
+    {
+        _validationCoordinator.ValidateHeight ( _isLoadingSettings ,
+                                                value ,
+                                                MinHeight ,
+                                                MaxHeight ,
+                                                "custom 1" ) ;
+    }
 
-    partial void OnCustom2Changed ( uint value ) =>
-        _validationCoordinator.ValidateHeight ( _isLoadingSettings , value , MinHeight , MaxHeight , "custom 2" ) ;
+    partial void OnCustom2Changed ( uint value )
+    {
+        _validationCoordinator.ValidateHeight ( _isLoadingSettings ,
+                                                value ,
+                                                MinHeight ,
+                                                MaxHeight ,
+                                                "custom 2" ) ;
+    }
 
-    partial void OnStandingNameChanged ( string value ) =>
-        _validationCoordinator.ValidatePresetName ( _isLoadingSettings , value , "standing" ) ;
+    partial void OnStandingNameChanged ( string value )
+    {
+        _validationCoordinator.ValidatePresetName ( _isLoadingSettings ,
+                                                    value ,
+                                                    "standing" ) ;
+    }
 
-    partial void OnSeatingNameChanged ( string value ) =>
-        _validationCoordinator.ValidatePresetName ( _isLoadingSettings , value , "seating" ) ;
+    partial void OnSeatingNameChanged ( string value )
+    {
+        _validationCoordinator.ValidatePresetName ( _isLoadingSettings ,
+                                                    value ,
+                                                    "seating" ) ;
+    }
 
-    partial void OnCustom1NameChanged ( string value ) =>
-        _validationCoordinator.ValidatePresetName ( _isLoadingSettings , value , "custom 1" ) ;
+    partial void OnCustom1NameChanged ( string value )
+    {
+        _validationCoordinator.ValidatePresetName ( _isLoadingSettings ,
+                                                    value ,
+                                                    "custom 1" ) ;
+    }
 
-    partial void OnCustom2NameChanged ( string value ) =>
-        _validationCoordinator.ValidatePresetName ( _isLoadingSettings , value , "custom 2" ) ;
+    partial void OnCustom2NameChanged ( string value )
+    {
+        _validationCoordinator.ValidatePresetName ( _isLoadingSettings ,
+                                                    value ,
+                                                    "custom 2" ) ;
+    }
 
     /// <summary>
     ///     Validates all settings before saving to ensure consistency.

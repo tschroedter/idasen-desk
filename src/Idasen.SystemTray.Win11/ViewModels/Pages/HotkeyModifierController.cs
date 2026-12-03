@@ -4,7 +4,8 @@ public static class HotkeyModifierController
 {
     private static readonly char [ ] Separators = [',' , ' '] ;
 
-    public static bool Contains ( string modifierString , string modifier )
+    public static bool Contains ( string modifierString ,
+                                  string modifier )
     {
         return Parse ( modifierString )
            .Any ( parsedModifier => string.Equals ( parsedModifier ,
@@ -12,7 +13,9 @@ public static class HotkeyModifierController
                                                     StringComparison.OrdinalIgnoreCase ) ) ;
     }
 
-    public static string Update ( string modifierString , string modifier , bool add )
+    public static string Update ( string modifierString ,
+                                  string modifier ,
+                                  bool add )
     {
         var modifiers = Parse ( modifierString ) ;
 
@@ -26,7 +29,8 @@ public static class HotkeyModifierController
             modifiers.Remove ( modifier ) ;
         }
 
-        return string.Join ( ", " , modifiers ) ;
+        return string.Join ( ", " ,
+                             modifiers ) ;
     }
 
     private static List < string > Parse ( string modifierString )
@@ -37,7 +41,8 @@ public static class HotkeyModifierController
         return
         [
             .. modifierString
-              .Split ( Separators , StringSplitOptions.RemoveEmptyEntries )
+              .Split ( Separators ,
+                       StringSplitOptions.RemoveEmptyEntries )
               .Select ( modifier => modifier.Trim ( ) )
               .Where ( modifier => ! string.IsNullOrEmpty ( modifier ) )
         ] ;

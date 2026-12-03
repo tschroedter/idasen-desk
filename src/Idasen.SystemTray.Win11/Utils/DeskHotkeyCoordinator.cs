@@ -1,6 +1,5 @@
 using System.Reactive.Concurrency ;
 using System.Reactive.Linq ;
-using Idasen.BluetoothLE.Core ;
 using Idasen.BluetoothLE.Linak.Interfaces ;
 using Idasen.SystemTray.Win11.Interfaces ;
 using Serilog ;
@@ -8,30 +7,18 @@ using Serilog ;
 namespace Idasen.SystemTray.Win11.Utils ;
 
 public sealed class DeskHotkeyCoordinator (
-    ILogger                 logger ,
-    IErrorManager           errorManager ,
+    ILogger logger ,
+    IErrorManager errorManager ,
     IObserveSettingsChanges settingsChanges ,
-    IHotkeyManager          hotkeyManager ,
-    IScheduler              scheduler ,
-    IUiDispatcher           uiDispatcher ,
-    Func < Task >           standAsync ,
-    Func < Task >           sitAsync ,
-    Func < Task >           custom1Async ,
-    Func < Task >           custom2Async ) : IDisposable
+    IHotkeyManager hotkeyManager ,
+    IScheduler scheduler ,
+    IUiDispatcher uiDispatcher ,
+    Func < Task > standAsync ,
+    Func < Task > sitAsync ,
+    Func < Task > custom1Async ,
+    Func < Task > custom2Async ) : IDisposable
 {
     private IDisposable ? _settingsSubscription ;
-
-    public void Initialize ( )
-    {
-        _settingsSubscription = settingsChanges.HotkeySettingsChanged
-                                               .ObserveOn ( scheduler )
-                                               .Subscribe ( OnHotkeySettingsChanged ) ;
-
-        hotkeyManager.StandingHotkeyPressed += OnStandingHotkeyPressed ;
-        hotkeyManager.SeatingHotkeyPressed  += OnSeatingHotkeyPressed ;
-        hotkeyManager.Custom1HotkeyPressed  += OnCustom1HotkeyPressed ;
-        hotkeyManager.Custom2HotkeyPressed  += OnCustom2HotkeyPressed ;
-    }
 
     public void Dispose ( )
     {
@@ -61,7 +48,20 @@ public sealed class DeskHotkeyCoordinator (
         _settingsSubscription = null ;
     }
 
-    private async void OnStandingHotkeyPressed ( object ? sender , EventArgs e )
+    public void Initialize ( )
+    {
+        _settingsSubscription = settingsChanges.HotkeySettingsChanged
+                                               .ObserveOn ( scheduler )
+                                               .Subscribe ( OnHotkeySettingsChanged ) ;
+
+        hotkeyManager.StandingHotkeyPressed += OnStandingHotkeyPressed ;
+        hotkeyManager.SeatingHotkeyPressed  += OnSeatingHotkeyPressed ;
+        hotkeyManager.Custom1HotkeyPressed  += OnCustom1HotkeyPressed ;
+        hotkeyManager.Custom2HotkeyPressed  += OnCustom2HotkeyPressed ;
+    }
+
+    private async void OnStandingHotkeyPressed ( object ? sender ,
+                                                 EventArgs e )
     {
         await ExecuteHotkeyAsync ( "Standing" ,
                                    nameof ( UiDeskManager.StandAsync ) ,
@@ -69,7 +69,8 @@ public sealed class DeskHotkeyCoordinator (
                                    standAsync ) ;
     }
 
-    private async void OnSeatingHotkeyPressed ( object ? sender , EventArgs e )
+    private async void OnSeatingHotkeyPressed ( object ? sender ,
+                                                EventArgs e )
     {
         await ExecuteHotkeyAsync ( "Seating" ,
                                    nameof ( UiDeskManager.SitAsync ) ,
@@ -77,7 +78,8 @@ public sealed class DeskHotkeyCoordinator (
                                    sitAsync ) ;
     }
 
-    private async void OnCustom1HotkeyPressed ( object ? sender , EventArgs e )
+    private async void OnCustom1HotkeyPressed ( object ? sender ,
+                                                EventArgs e )
     {
         await ExecuteHotkeyAsync ( "Custom1" ,
                                    nameof ( UiDeskManager.Custom1Async ) ,
@@ -85,7 +87,8 @@ public sealed class DeskHotkeyCoordinator (
                                    custom1Async ) ;
     }
 
-    private async void OnCustom2HotkeyPressed ( object ? sender , EventArgs e )
+    private async void OnCustom2HotkeyPressed ( object ? sender ,
+                                                EventArgs e )
     {
         await ExecuteHotkeyAsync ( "Custom2" ,
                                    nameof ( UiDeskManager.Custom2Async ) ,
@@ -93,9 +96,9 @@ public sealed class DeskHotkeyCoordinator (
                                    custom2Async ) ;
     }
 
-    private async Task ExecuteHotkeyAsync ( string        name ,
-                                            string        methodName ,
-                                            string        position ,
+    private async Task ExecuteHotkeyAsync ( string name ,
+                                            string methodName ,
+                                            string position ,
                                             Func < Task > action )
     {
         logger.Debug ( "{HotkeyName} hotkey pressed, executing {MethodName}" ,

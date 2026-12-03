@@ -7,24 +7,24 @@ namespace Idasen.SystemTray.Win11.ViewModels.Windows ;
 
 public sealed class DeskSettingsChangeHandler : IDisposable
 {
-    private readonly IObserveSettingsChanges _settingsChanges ;
-    private readonly IScheduler _scheduler ;
-    private readonly IUiDeskManager _uiDeskManager ;
-    private readonly ILogger _logger ;
-    private readonly Action _heightChanged ;
     private readonly Func < TimeSpan , Task > _delay ;
+    private readonly Action                   _heightChanged ;
+    private readonly ILogger                  _logger ;
+    private readonly IScheduler               _scheduler ;
+    private readonly IObserveSettingsChanges  _settingsChanges ;
+    private readonly IUiDeskManager           _uiDeskManager ;
 
     private IDisposable ? _advancedSubscription ;
-    private IDisposable ? _lockSubscription ;
+    private bool          _disposed ;
     private IDisposable ? _heightSubscription ;
-    private bool _disposed ;
+    private IDisposable ? _lockSubscription ;
 
     public DeskSettingsChangeHandler (
         IObserveSettingsChanges settingsChanges ,
-        IScheduler              scheduler ,
-        IUiDeskManager          uiDeskManager ,
-        ILogger                 logger ,
-        Action                  heightChanged )
+        IScheduler scheduler ,
+        IUiDeskManager uiDeskManager ,
+        ILogger logger ,
+        Action heightChanged )
         : this ( settingsChanges ,
                  scheduler ,
                  uiDeskManager ,
@@ -36,10 +36,10 @@ public sealed class DeskSettingsChangeHandler : IDisposable
 
     internal DeskSettingsChangeHandler (
         IObserveSettingsChanges settingsChanges ,
-        IScheduler              scheduler ,
-        IUiDeskManager          uiDeskManager ,
-        ILogger                 logger ,
-        Action                  heightChanged ,
+        IScheduler scheduler ,
+        IUiDeskManager uiDeskManager ,
+        ILogger logger ,
+        Action heightChanged ,
         Func < TimeSpan , Task > delay )
     {
         _settingsChanges = settingsChanges ?? throw new ArgumentNullException ( nameof ( settingsChanges ) ) ;
@@ -48,28 +48,6 @@ public sealed class DeskSettingsChangeHandler : IDisposable
         _logger          = logger          ?? throw new ArgumentNullException ( nameof ( logger ) ) ;
         _heightChanged   = heightChanged   ?? throw new ArgumentNullException ( nameof ( heightChanged ) ) ;
         _delay           = delay           ?? throw new ArgumentNullException ( nameof ( delay ) ) ;
-    }
-
-    public void Subscribe ( )
-    {
-        ObjectDisposedException.ThrowIf ( _disposed , this ) ;
-
-        if ( _advancedSubscription is not null ||
-             _lockSubscription is not null ||
-             _heightSubscription is not null )
-            return ;
-
-        _advancedSubscription = _settingsChanges.AdvancedSettingsChanged
-                                                .ObserveOn ( _scheduler )
-                                                .Subscribe ( async hasChanged => await OnAdvancedSettingsChanged ( hasChanged ) ) ;
-
-        _lockSubscription = _settingsChanges.LockSettingsChanged
-                                            .ObserveOn ( _scheduler )
-                                            .Subscribe ( async isLocked => await OnLockSettingsChanged ( isLocked ) ) ;
-
-        _heightSubscription = _settingsChanges.HeightSettingsChanged
-                                              .ObserveOn ( _scheduler )
-                                              .Subscribe ( _ => _heightChanged ( ) ) ;
     }
 
     public void Dispose ( )
@@ -83,6 +61,30 @@ public sealed class DeskSettingsChangeHandler : IDisposable
 
         _disposed = true ;
         GC.SuppressFinalize ( this ) ;
+    }
+
+    public void Subscribe ( )
+    {
+        ObjectDisposedException.ThrowIf ( _disposed ,
+                                          this ) ;
+
+        if ( _advancedSubscription is not null ||
+             _lockSubscription is not null     ||
+             _heightSubscription is not null )
+            return ;
+
+        _advancedSubscription = _settingsChanges.AdvancedSettingsChanged
+                                                .ObserveOn ( _scheduler )
+                                                .Subscribe ( async hasChanged =>
+                                                                 await OnAdvancedSettingsChanged ( hasChanged ) ) ;
+
+        _lockSubscription = _settingsChanges.LockSettingsChanged
+                                            .ObserveOn ( _scheduler )
+                                            .Subscribe ( async isLocked => await OnLockSettingsChanged ( isLocked ) ) ;
+
+        _heightSubscription = _settingsChanges.HeightSettingsChanged
+                                              .ObserveOn ( _scheduler )
+                                              .Subscribe ( _ => _heightChanged ( ) ) ;
     }
 
     private async Task OnAdvancedSettingsChanged ( bool hasChanged )
