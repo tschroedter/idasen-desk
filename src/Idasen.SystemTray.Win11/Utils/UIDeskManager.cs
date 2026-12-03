@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis ;
 using System.Reactive.Concurrency ;
-using System.Reactive.Linq ;
 using Idasen.BluetoothLE.Core ;
 using Idasen.BluetoothLE.Linak.Interfaces ;
 using Idasen.SystemTray.Win11.Interfaces ;
@@ -14,21 +13,18 @@ namespace Idasen.SystemTray.Win11.Utils ;
 [ ExcludeFromCodeCoverage ]
 public sealed class UiDeskManager : IUiDeskManager
 {
-    private readonly IDeskConnectionManager   _deskConnectionManager ;
-    private readonly IDeskMovementManager     _deskMovementManager ;
-    private readonly IDeskReadyManager        _deskReadyManager ;
-    private readonly IErrorManager            _errorManager ;
-    private readonly IHotkeyManager           _hotkeyManager ;
-    private readonly ILogger                  _logger ;
-    private readonly ISettingsManager         _manager ;
+    private readonly IDeskConnectionManager  _deskConnectionManager ;
+    private readonly IDeskMovementManager    _deskMovementManager ;
+    private readonly IDeskReadyManager       _deskReadyManager ;
+    private readonly IHotkeyManager          _hotkeyManager ;
+    private readonly ILogger                 _logger ;
+    private readonly ISettingsManager        _manager ;
     private readonly IDeskNotificationManager _notificationManager ;
-    private readonly IScheduler               _scheduler ;
-    private readonly IObserveSettingsChanges  _settingsChanges ;
+    private readonly DeskAutoConnectCoordinator _autoConnectCoordinator ;
+    private readonly DeskHotkeyCoordinator     _hotkeyCoordinator ;
 
     private bool         _disposed ;
     private NotifyIcon ? _notifyIcon ;
-
-    [ UsedImplicitly ] private IDisposable ? _onHotkeySettingsChanged ;
 
     private CancellationToken         _token ;
     private CancellationTokenSource ? _tokenSource ;
@@ -43,7 +39,9 @@ public sealed class UiDeskManager : IUiDeskManager
         IDeskMovementManager     deskMovementManager ,
         IDeskConnectionManager   deskConnectionManager ,
         IDeskNotificationManager notificationManager ,
-        IDeskReadyManager        deskReadyManager )
+        IDeskReadyManager        deskReadyManager ,
+        IUiDispatcher            uiDispatcher ,
+        IAsyncDelay              asyncDelay )
     {
         Guard.ArgumentNotNull ( logger ,
                                 nameof ( logger ) ) ;
@@ -65,17 +63,35 @@ public sealed class UiDeskManager : IUiDeskManager
                                 nameof ( notificationManager ) ) ;
         Guard.ArgumentNotNull ( deskReadyManager ,
                                 nameof ( deskReadyManager ) ) ;
+        Guard.ArgumentNotNull ( uiDispatcher ,
+                                nameof ( uiDispatcher ) ) ;
+        Guard.ArgumentNotNull ( asyncDelay ,
+                                nameof ( asyncDelay ) ) ;
 
         _logger                = logger ;
         _manager               = manager ;
-        _scheduler             = scheduler ;
-        _errorManager          = errorManager ;
-        _settingsChanges       = settingsChanges ;
         _hotkeyManager         = hotkeyManager ;
         _deskMovementManager   = deskMovementManager ;
         _deskConnectionManager = deskConnectionManager ;
         _notificationManager   = notificationManager ;
         _deskReadyManager      = deskReadyManager ;
+        _autoConnectCoordinator = new DeskAutoConnectCoordinator ( logger ,
+                                                                   manager ,
+                                                                   deskConnectionManager ,
+                                                                   notificationManager ,
+                                                                   hotkeyManager ,
+                                                                   uiDispatcher ,
+                                                                   asyncDelay ) ;
+        _hotkeyCoordinator = new DeskHotkeyCoordinator ( logger ,
+                                                         errorManager ,
+                                                         settingsChanges ,
+                                                         hotkeyManager ,
+                                                         scheduler ,
+                                                         uiDispatcher ,
+                                                         StandAsync ,
+                                                         SitAsync ,
+                                                         Custom1Async ,
+                                                         Custom2Async ) ;
     }
 
     public IObservable < StatusBarInfo > StatusBarInfoChanged => _notificationManager.StatusBarInfoChanged ;
@@ -96,11 +112,11 @@ public sealed class UiDeskManager : IUiDeskManager
         UnsubscribeEvents ( ) ;
 
         // Dispose managed resources
+        DisposeResource ( _hotkeyCoordinator ,
+                          nameof ( _hotkeyCoordinator ) ) ;
         DisposeResource ( _hotkeyManager ,
                           nameof ( _hotkeyManager ) ) ;
         CancelPendingOperations ( ) ;
-        DisposeResource ( _onHotkeySettingsChanged ,
-                          nameof ( _onHotkeySettingsChanged ) ) ;
         DisposeResource ( _deskReadyManager ,
                           nameof ( _deskReadyManager ) ) ;
         DisposeResource ( _notificationManager ,
@@ -111,7 +127,6 @@ public sealed class UiDeskManager : IUiDeskManager
                           nameof ( _tokenSource ) ) ;
 
         // Clear references
-        _onHotkeySettingsChanged = null ;
         _tokenSource             = null ;
         _token                   = CancellationToken.None ;
         _notifyIcon              = null ;
@@ -186,16 +201,7 @@ public sealed class UiDeskManager : IUiDeskManager
 
         // Subscribe to connection manager events
         _deskConnectionManager.DeskReady += OnDeskReady ;
-
-        _onHotkeySettingsChanged = _settingsChanges.HotkeySettingsChanged
-                                                   .ObserveOn ( _scheduler )
-                                                   .Subscribe ( OnHotkeySettingsChanged ) ;
-
-        // Setup hotkey event handlers
-        _hotkeyManager.StandingHotkeyPressed += OnStandingHotkeyPressed ;
-        _hotkeyManager.SeatingHotkeyPressed  += OnSeatingHotkeyPressed ;
-        _hotkeyManager.Custom1HotkeyPressed  += OnCustom1HotkeyPressed ;
-        _hotkeyManager.Custom2HotkeyPressed  += OnCustom2HotkeyPressed ;
+        _hotkeyCoordinator.Initialize ( ) ;
 
         // Do not register hotkeys here because persisted settings may not have been
         // loaded yet during startup. Hotkey registration must happen after the
@@ -261,7 +267,6 @@ public sealed class UiDeskManager : IUiDeskManager
         {
             CheckIfInitialized ( ) ;
 
-            // Ensure a new CancellationTokenSource is created if the previous one is canceled or disposed
             if ( _tokenSource == null ||
                  _tokenSource.IsCancellationRequested )
             {
@@ -271,49 +276,7 @@ public sealed class UiDeskManager : IUiDeskManager
                 _token = _tokenSource.Token ;
             }
 
-            _logger.Debug ( "Trying to load settings..." ) ;
-
-            await _manager.LoadAsync ( CancellationToken.None ).ConfigureAwait ( false ) ;
-
-            // Register global hotkeys after settings are loaded if they are enabled
-            var hotkeySettings = _manager.CurrentSettings.HotkeySettings ;
-            if ( hotkeySettings.GlobalHotkeysEnabled )
-            {
-                _logger.Debug ( "Settings loaded with global hotkeys enabled. Registering hotkeys..." ) ;
-
-                // Hotkey registration must happen on the UI thread
-                var dispatcher = Application.Current?.Dispatcher ;
-                if ( dispatcher != null )
-                    await dispatcher.InvokeAsync ( ( ) =>
-                                                   {
-                                                       try
-                                                       {
-                                                           RegisterGlobalHotkeys ( ) ;
-                                                       }
-                                                       catch ( Exception e )
-                                                       {
-                                                           _logger.Error ( e ,
-                                                                           "Failed to register hotkeys during startup" ) ;
-                                                       }
-                                                   } ) ;
-                else
-                    _logger.Warning ( "Cannot access UI dispatcher for hotkey registration during startup" ) ;
-            }
-            else
-            {
-                _logger.Debug ( "Settings loaded with global hotkeys disabled. Skipping hotkey registration." ) ;
-            }
-
-            _logger.Debug ( "Trying to auto connect to Idasen Desk..." ) ;
-
-            await Task.Delay ( 3000 ,
-                               _token ).ConfigureAwait ( false ) ;
-
-            _notificationManager.ShowNotification ( "Auto Connect" ,
-                                                    "Trying to auto connect to Idasen Desk..." ,
-                                                    InfoBarSeverity.Informational ) ;
-
-            await _deskConnectionManager.ConnectAsync ( _token ).ConfigureAwait ( false ) ;
+            await _autoConnectCoordinator.RunAsync ( _token ).ConfigureAwait ( false ) ;
         }
         catch ( TaskCanceledException e )
         {
@@ -324,7 +287,6 @@ public sealed class UiDeskManager : IUiDeskManager
         {
             _logger.Error ( e ,
                             "Failed to auto connect to desk" ) ;
-            // Note: Error is already published by DeskConnectionManager.HandleConnectionFailed
         }
     }
 
@@ -332,11 +294,6 @@ public sealed class UiDeskManager : IUiDeskManager
     {
         try
         {
-            _hotkeyManager.StandingHotkeyPressed -= OnStandingHotkeyPressed ;
-            _hotkeyManager.SeatingHotkeyPressed  -= OnSeatingHotkeyPressed ;
-            _hotkeyManager.Custom1HotkeyPressed  -= OnCustom1HotkeyPressed ;
-            _hotkeyManager.Custom2HotkeyPressed  -= OnCustom2HotkeyPressed ;
-
             _deskConnectionManager.DeskReady -= OnDeskReady ;
         }
         catch ( Exception ex )
@@ -398,11 +355,6 @@ public sealed class UiDeskManager : IUiDeskManager
                    _token ) ;
     }
 
-    private void RegisterGlobalHotkeys ( )
-    {
-        _hotkeyManager.RegisterGlobalHotkeys ( ) ;
-    }
-
     // Helper to run an action only when connected
     private Task ExecuteIfConnected ( Action action )
     {
@@ -425,126 +377,6 @@ public sealed class UiDeskManager : IUiDeskManager
     private void OnDeskReady ( object ? sender , IDesk desk )
     {
         _deskReadyManager.OnDeskReady ( desk ) ;
-    }
-
-    private async void OnStandingHotkeyPressed ( object ? sender , EventArgs e )
-    {
-        try
-        {
-            _logger.Debug ( "Standing hotkey pressed, executing {MethodName}" ,
-                            nameof ( StandAsync ) ) ;
-            await StandAsync ( ).ConfigureAwait ( false ) ;
-        }
-        catch ( OperationCanceledException ex )
-        {
-            _logger.Information ( ex ,
-                                  "Standing operation was cancelled" ) ;
-        }
-        catch ( Exception ex )
-        {
-            _logger.Error ( ex ,
-                            "Failed to execute standing hotkey command" ) ;
-            _errorManager.PublishForMessage ( $"Failed to move desk to standing position: {ex.Message}" ) ;
-        }
-    }
-
-    private async void OnSeatingHotkeyPressed ( object ? sender , EventArgs e )
-    {
-        try
-        {
-            _logger.Debug ( "Seating hotkey pressed, executing {MethodName}" ,
-                            nameof ( SitAsync ) ) ;
-            await SitAsync ( ).ConfigureAwait ( false ) ;
-        }
-        catch ( OperationCanceledException ex )
-        {
-            _logger.Information ( ex ,
-                                  "Seating operation was cancelled" ) ;
-        }
-        catch ( Exception ex )
-        {
-            _logger.Error ( ex ,
-                            "Failed to execute seating hotkey command" ) ;
-            _errorManager.PublishForMessage ( $"Failed to move desk to seating position: {ex.Message}" ) ;
-        }
-    }
-
-    private async void OnCustom1HotkeyPressed ( object ? sender , EventArgs e )
-    {
-        try
-        {
-            _logger.Debug ( "Custom1 hotkey pressed, executing {MethodName}" ,
-                            nameof ( Custom1Async ) ) ;
-            await Custom1Async ( ).ConfigureAwait ( false ) ;
-        }
-        catch ( OperationCanceledException ex )
-        {
-            _logger.Information ( ex ,
-                                  "Custom1 operation was cancelled" ) ;
-        }
-        catch ( Exception ex )
-        {
-            _logger.Error ( ex ,
-                            "Failed to execute Custom1 hotkey command" ) ;
-            _errorManager.PublishForMessage ( $"Failed to move desk to Custom 1 position: {ex.Message}" ) ;
-        }
-    }
-
-    private async void OnCustom2HotkeyPressed ( object ? sender , EventArgs e )
-    {
-        try
-        {
-            _logger.Debug ( "Custom2 hotkey pressed, executing {MethodName}" ,
-                            nameof ( Custom2Async ) ) ;
-            await Custom2Async ( ).ConfigureAwait ( false ) ;
-        }
-        catch ( OperationCanceledException ex )
-        {
-            _logger.Information ( ex ,
-                                  "Custom2 operation was cancelled" ) ;
-        }
-        catch ( Exception ex )
-        {
-            _logger.Error ( ex ,
-                            "Failed to execute Custom2 hotkey command" ) ;
-            _errorManager.PublishForMessage ( $"Failed to move desk to Custom 2 position: {ex.Message}" ) ;
-        }
-    }
-
-    private void OnHotkeySettingsChanged ( bool enabled )
-    {
-        _logger.Information ( "Hotkey settings changed event received. Enabled: {Enabled}" ,
-                              enabled ) ;
-
-        // Hotkey registration must happen on the UI thread
-        var dispatcher = Application.Current?.Dispatcher ;
-        if ( dispatcher == null )
-        {
-            _logger.Error ( "Cannot access UI dispatcher for hotkey registration" ) ;
-            return ;
-        }
-
-        dispatcher.Invoke ( ( ) =>
-                            {
-                                try
-                                {
-                                    if ( enabled )
-                                    {
-                                        _logger.Information ( "Registering hotkeys due to settings change" ) ;
-                                        _hotkeyManager.RegisterGlobalHotkeys ( ) ;
-                                    }
-                                    else
-                                    {
-                                        _logger.Information ( "Unregistering hotkeys due to settings change" ) ;
-                                        _hotkeyManager.UnregisterGlobalHotkeys ( ) ;
-                                    }
-                                }
-                                catch ( Exception e )
-                                {
-                                    _logger.Error ( e ,
-                                                    "Failed to handle hotkey settings change" ) ;
-                                }
-                            } ) ;
     }
 
     private void CheckIfInitialized ( )

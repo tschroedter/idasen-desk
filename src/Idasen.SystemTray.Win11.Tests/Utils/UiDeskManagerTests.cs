@@ -30,6 +30,8 @@ public class UiDeskManagerTests
         deskConnectionManager = Substitute.For < IDeskConnectionManager > ( ) ;
         var notificationManager = Substitute.For < IDeskNotificationManager > ( ) ;
         var deskReadyManager    = Substitute.For < IDeskReadyManager > ( ) ;
+        var uiDispatcher        = Substitute.For < IUiDispatcher > ( ) ;
+        var asyncDelay          = Substitute.For < IAsyncDelay > ( ) ;
 
         desk = Substitute.For < IDesk > ( ) ;
 
@@ -50,7 +52,9 @@ public class UiDeskManagerTests
                                      deskMovementManager ,
                                      deskConnectionManager ,
                                      notificationManager ,
-                                     deskReadyManager ) ;
+                                     deskReadyManager ,
+                                     uiDispatcher ,
+                                     asyncDelay ) ;
 
         return sut ;
     }

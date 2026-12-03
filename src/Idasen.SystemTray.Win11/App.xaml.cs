@@ -210,6 +210,12 @@ public partial class App
                                                                                                                                     connectionManager ) ;
                                                                                                          } ) ;
                                                                            services
+                                                                              .AddSingleton < IUiDispatcher ,
+                                                                                   WpfUiDispatcher > ( ) ;
+                                                                           services
+                                                                              .AddSingleton < IAsyncDelay ,
+                                                                                   AsyncDelay > ( ) ;
+                                                                           services
                                                                               .AddSingleton < IUiDeskManager ,
                                                                                    UiDeskManager > ( ) ;
                                                                            services
