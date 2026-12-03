@@ -1,4 +1,3 @@
-using Windows.Devices.Bluetooth ;
 using Idasen.BluetoothLE.Linak.Interfaces ;
 using Idasen.SystemTray.Win11.Interfaces ;
 using Serilog ;
@@ -7,14 +6,12 @@ namespace Idasen.SystemTray.Win11.Utils ;
 
 public sealed class DeskConnectionManager : IDeskConnectionManager
 {
-    private readonly IErrorManager               _errorManager ;
-    private readonly ILogger                     _logger ;
-    private readonly Func < IDeskProvider >      _providerFactory ;
-    private readonly IBluetoothReconnectStrategy _reconnectStrategy ;
-    private readonly ISettingsManager            _settingsManager ;
-    private          IDeskProvider ?             _deskProvider ;
-    private          bool                        _disposed ;
-    private          bool                        _isReconnecting ;
+    private readonly IErrorManager                    _errorManager ;
+    private readonly ILogger                          _logger ;
+    private readonly ISettingsManager                 _settingsManager ;
+    private readonly DeskConnectionAttemptCoordinator _connectionAttempts ;
+    private readonly DeskStaleConnectionRecovery     _staleConnectionRecovery ;
+    private          bool                             _disposed ;
 
     public DeskConnectionManager (
         ILogger logger ,
@@ -33,12 +30,22 @@ public sealed class DeskConnectionManager : IDeskConnectionManager
 
         _logger            = logger ;
         _settingsManager   = settingsManager ;
-        _providerFactory   = providerFactory ;
-        _reconnectStrategy = reconnectStrategy ;
         _errorManager      = errorManager ;
         ConnectionMonitor  = connectionMonitor ;
+        _connectionAttempts = new DeskConnectionAttemptCoordinator ( logger ,
+                                                                    settingsManager ,
+                                                                    providerFactory ,
+                                                                    reconnectStrategy ,
+                                                                    ( ) => CurrentDesk?.DeviceName ) ;
+        _staleConnectionRecovery = new DeskStaleConnectionRecovery ( logger ,
+                                                                      connectionMonitor ,
+                                                                      ( ) => _connectionAttempts.ConnectionStatus ,
+                                                                      DisposeDesk ,
+                                                                      ( ) => Disconnected?.Invoke ( this ,
+                                                                                                    EventArgs.Empty ) ,
+                                                                      ( ) => ConnectAsync ( CancellationToken.None ) ,
+                                                                      errorManager ) ;
 
-        // Subscribe to stale connection detection
         ConnectionMonitor.StaleConnectionDetected += OnStaleConnectionDetected ;
     }
 
@@ -58,69 +65,8 @@ public sealed class DeskConnectionManager : IDeskConnectionManager
         {
             _logger.Debug ( "Initiating Bluetooth connection with automatic retry..." ) ;
 
-            // Use reconnect strategy for automatic retry with exponential backoff
-            var success = await _reconnectStrategy.ConnectWithRetryAsync (
-                                                                          async token =>
-                                                                          {
-                                                                              try
-                                                                              {
-                                                                                  _logger
-                                                                                     .Debug ( "Attempting connection to desk..." ) ;
-
-                                                                                  _deskProvider?.Dispose ( ) ;
-                                                                                  _deskProvider = _providerFactory ( ) ;
-                                                                                  _deskProvider
-                                                                                     .Initialize ( _settingsManager
-                                                                                                  .CurrentSettings
-                                                                                                  .DeviceSettings
-                                                                                                  .DeviceName ,
-                                                                                                   _settingsManager
-                                                                                                      .CurrentSettings
-                                                                                                      .DeviceSettings
-                                                                                                      .DeviceAddress ,
-                                                                                                   _settingsManager
-                                                                                                      .CurrentSettings
-                                                                                                      .DeviceSettings
-                                                                                                      .DeviceMonitoringTimeout ) ;
-
-                                                                                  var deviceName =
-                                                                                      _settingsManager.CurrentSettings
-                                                                                                      .DeviceSettings
-                                                                                                      .DeviceName ;
-                                                                                  _logger
-                                                                                     .Debug ( "[{DeviceName}] Trying to connect to Idasen Desk..." ,
-                                                                                              deviceName ) ;
-
-                                                                                  var (isSuccess , desk) =
-                                                                                      await _deskProvider
-                                                                                           .TryGetDesk ( token )
-                                                                                           .ConfigureAwait ( false ) ;
-
-                                                                                  if ( isSuccess && desk != null )
-                                                                                  {
-                                                                                      HandleConnectionSuccessful ( desk ) ;
-                                                                                      return true ;
-                                                                                  }
-
-                                                                                  _logger
-                                                                                     .Warning ( "Connection attempt failed - desk not found or unavailable" ) ;
-                                                                                  return false ;
-                                                                              }
-                                                                              catch ( Exception e )
-                                                                              {
-                                                                                  var deviceName =
-                                                                                      CurrentDesk?.DeviceName ??
-                                                                                      _settingsManager.CurrentSettings
-                                                                                                      .DeviceSettings
-                                                                                                      .DeviceName ;
-                                                                                  _logger.Warning ( e ,
-                                                                                                    "[{DeviceName}] Connection attempt failed with exception" ,
-                                                                                                    deviceName ) ;
-                                                                                  return false ;
-                                                                              }
-                                                                          } ,
-                                                                          cancellationToken ).ConfigureAwait ( false ) ;
-
+            var success = await _connectionAttempts.ConnectAsync ( HandleConnectionSuccessful ,
+                                                                    cancellationToken ).ConfigureAwait ( false ) ;
             if ( ! success ) HandleConnectionFailed ( ) ;
         }
         catch ( Exception e )
@@ -265,68 +211,15 @@ public sealed class DeskConnectionManager : IDeskConnectionManager
                         CurrentDesk?.Name ) ;
 
         CurrentDesk?.Dispose ( ) ;
-        _deskProvider?.Dispose ( ) ;
+        _connectionAttempts.DisposeProvider ( ) ;
 
-        CurrentDesk   = null ;
-        _deskProvider = null ;
+        CurrentDesk = null ;
     }
 
     private void OnStaleConnectionDetected ( object ? sender ,
                                              EventArgs e )
     {
-        if ( _deskProvider?.ConnectionStatus == BluetoothConnectionStatus.Connected )
-        {
-            _logger.Debug ( "Desk is still connected via Bluetooth. Restarting connection monitoring." ) ;
-
-            ConnectionMonitor.StartMonitoring ( ) ;
-
-            return ;
-        }
-
-        if ( _isReconnecting )
-        {
-            _logger.Debug ( "Stale connection event ignored - reconnection already in progress" ) ;
-            return ;
-        }
-
-        _logger.Warning ( "Stale connection detected - initiating automatic reconnection..." ) ;
-
-        // Handle reconnection in background to avoid blocking
-        Task.Run ( async ( ) =>
-                   {
-                       try
-                       {
-                           _isReconnecting = true ;
-
-                           // Cleanup stale connection first
-                           try
-                           {
-                               DisposeDesk ( ) ;
-                           }
-                           catch ( Exception ex )
-                           {
-                               _logger.Warning ( ex ,
-                                                 "Error disposing stale desk connection" ) ;
-                           }
-
-                           // Notify disconnection
-                           Disconnected?.Invoke ( this ,
-                                                  EventArgs.Empty ) ;
-
-                           // Attempt reconnection
-                           _logger.Information ( "Attempting automatic reconnection after stale connection..." ) ;
-                           await ConnectAsync ( CancellationToken.None ).ConfigureAwait ( false ) ;
-                       }
-                       catch ( Exception ex )
-                       {
-                           _logger.Error ( ex ,
-                                           "Failed to reconnect after stale connection detection" ) ;
-                           _errorManager.PublishForMessage ( "Failed to reconnect - connection was stale" ) ;
-                       }
-                       finally
-                       {
-                           _isReconnecting = false ;
-                       }
-                   } ) ;
+        _staleConnectionRecovery.OnStaleConnectionDetected ( sender ,
+                                                             e ) ;
     }
 }
