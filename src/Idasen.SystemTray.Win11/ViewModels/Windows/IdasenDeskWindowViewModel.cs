@@ -60,9 +60,7 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
     private readonly MenuItem                  _menuItemStand ;
     private readonly MenuItem                  _menuItemStop ;
     private readonly DeskNavigationMenu        _navigationMenu ;
-    private readonly IScheduler                _scheduler ;
     private readonly DeskSettingsChangeHandler _settingsChangeHandler ;
-    private readonly IObserveSettingsChanges   _settingsChanges ;
     private readonly ISettingsManager          _settingsManager ;
 
     // Cached commands
@@ -107,8 +105,6 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
     {
         _logger                  = logger ;
         _uiDeskManager           = uiDeskManager ;
-        _settingsChanges         = settingsChanges ;
-        _scheduler               = scheduler ;
         _settingsManager         = settingsManager ;
         UpdateAvailableViewModel = updateAvailableViewModel ;
         _actionCoordinator       = new DeskActionCoordinator ( _uiDeskManager ) ;
@@ -258,8 +254,8 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
                                                        }
                                                    } ;
 
-        _settingsChangeHandler = new DeskSettingsChangeHandler ( _settingsChanges ,
-                                                                 _scheduler ,
+        _settingsChangeHandler = new DeskSettingsChangeHandler ( settingsChanges ,
+                                                                 scheduler ,
                                                                  _uiDeskManager ,
                                                                  _logger ,
                                                                  UpdateNavigationViewItemNames ) ;

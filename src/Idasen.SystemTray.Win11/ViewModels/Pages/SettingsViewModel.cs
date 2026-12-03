@@ -24,10 +24,8 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
     private readonly IAvailableKeysProvider _availableKeysProvider ;
 
     private readonly ILogger                        _logger ;
-    private readonly IMainWindow                    _mainWindow ;
     private readonly SettingsPersistenceCoordinator _persistenceCoordinator ;
     private readonly SettingsResetCoordinator       _resetCoordinator ;
-    private readonly IScheduler                     _scheduler ;
     private readonly ISettingsService               _settingsService ;
     private readonly IApplicationThemeManager       _themeManager ;
     private readonly SettingsValidationCoordinator  _validationCoordinator ;
@@ -47,16 +45,14 @@ public partial class SettingsViewModel : ObservableObject , INavigationAware , I
     {
         _logger                = logger ;
         _settingsService       = settingsService ;
-        _scheduler             = scheduler ;
         _themeManager          = themeManager ;
-        _mainWindow            = mainWindow ;
         _availableKeysProvider = availableKeysProvider ;
         _validationCoordinator = new SettingsValidationCoordinator ( _settingsService.HeightValidator ,
                                                                      _logger ) ;
         _persistenceCoordinator = new SettingsPersistenceCoordinator ( _settingsService.Synchronizer ,
                                                                        _settingsService.SettingsManager ,
-                                                                       _mainWindow ,
-                                                                       _scheduler ,
+                                                                       mainWindow ,
+                                                                       scheduler ,
                                                                        _logger ,
                                                                        ( ) => _isLoadingSettings ) ;
         _resetCoordinator = new SettingsResetCoordinator ( _settingsService.SettingsManager ,
