@@ -63,37 +63,69 @@ public sealed class DeskHotkeyCoordinator (
     private async void OnStandingHotkeyPressed ( object ? sender ,
                                                  EventArgs e )
     {
-        await ExecuteHotkeyAsync ( "Standing" ,
-                                   nameof ( UiDeskManager.StandAsync ) ,
-                                   "standing position" ,
-                                   standAsync ) ;
+        try
+        {
+            await ExecuteHotkeyAsync ( "Standing" ,
+                                       nameof ( UiDeskManager.StandAsync ) ,
+                                       "standing position" ,
+                                       standAsync ) ;
+        }
+        catch ( Exception ex )
+        {
+            logger.Error ( ex ,
+                           "Failed to execute Standing hotkey command" ) ;
+        }
     }
 
     private async void OnSeatingHotkeyPressed ( object ? sender ,
-                                                EventArgs e )
+                                                EventArgs ex )
     {
-        await ExecuteHotkeyAsync ( "Seating" ,
-                                   nameof ( UiDeskManager.SitAsync ) ,
-                                   "seating position" ,
-                                   sitAsync ) ;
+        try
+        {
+            await ExecuteHotkeyAsync ( "Seating" ,
+                                       nameof ( UiDeskManager.SitAsync ) ,
+                                       "seating position" ,
+                                       sitAsync ) ;
+        }
+        catch ( Exception e )
+        {
+            logger.Error ( e ,
+                           "Failed to execute Seating hotkey command" ) ;
+        }
     }
 
     private async void OnCustom1HotkeyPressed ( object ? sender ,
                                                 EventArgs e )
     {
-        await ExecuteHotkeyAsync ( "Custom1" ,
-                                   nameof ( UiDeskManager.Custom1Async ) ,
-                                   "Custom 1 position" ,
-                                   custom1Async ) ;
+        try
+        {
+            await ExecuteHotkeyAsync ( "Custom1" ,
+                                       nameof ( UiDeskManager.Custom1Async ) ,
+                                       "Custom 1 position" ,
+                                       custom1Async ) ;
+        }
+        catch ( Exception ex )
+        {
+            logger.Error ( ex ,
+                           "Failed to execute Custom1 hotkey command" ) ;
+        }
     }
 
     private async void OnCustom2HotkeyPressed ( object ? sender ,
                                                 EventArgs e )
     {
-        await ExecuteHotkeyAsync ( "Custom2" ,
-                                   nameof ( UiDeskManager.Custom2Async ) ,
-                                   "Custom 2 position" ,
-                                   custom2Async ) ;
+        try
+        {
+            await ExecuteHotkeyAsync ( "Custom2" ,
+                                       nameof ( UiDeskManager.Custom2Async ) ,
+                                       "Custom 2 position" ,
+                                       custom2Async ) ;
+        }
+        catch ( Exception ex )
+        {
+            logger.Error ( ex ,
+                           "Failed to execute Custom2 hotkey command" ) ;
+        }
     }
 
     private async Task ExecuteHotkeyAsync ( string name ,

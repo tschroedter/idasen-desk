@@ -30,7 +30,7 @@ public sealed class DeskSettingsChangeHandler : IDisposable
                  uiDeskManager ,
                  logger ,
                  heightChanged ,
-                 delay => Task.Delay ( delay ) )
+                 Task.Delay )
     {
     }
 
@@ -60,7 +60,6 @@ public sealed class DeskSettingsChangeHandler : IDisposable
         _heightSubscription?.Dispose ( ) ;
 
         _disposed = true ;
-        GC.SuppressFinalize ( this ) ;
     }
 
     public void Subscribe ( )
@@ -75,12 +74,33 @@ public sealed class DeskSettingsChangeHandler : IDisposable
 
         _advancedSubscription = _settingsChanges.AdvancedSettingsChanged
                                                 .ObserveOn ( _scheduler )
-                                                .Subscribe ( async hasChanged =>
-                                                                 await OnAdvancedSettingsChanged ( hasChanged ) ) ;
+                                                .Subscribe ( async void ( hasChanged ) =>
+                                                             {
+                                                                 try
+                                                                 {
+                                                                     await OnAdvancedSettingsChanged ( hasChanged ) ;
+                                                                 }
+                                                                 catch ( Exception e )
+                                                                 {
+                                                                     _logger.Error ( e ,
+                                                                                     "Failed to handle advanced settings change." ) ;
+                                                                 }
+                                                             } ) ;
 
         _lockSubscription = _settingsChanges.LockSettingsChanged
                                             .ObserveOn ( _scheduler )
-                                            .Subscribe ( async isLocked => await OnLockSettingsChanged ( isLocked ) ) ;
+                                            .Subscribe ( async void ( isLocked ) =>
+                                                         {
+                                                             try
+                                                             {
+                                                                 await OnLockSettingsChanged ( isLocked ) ;
+                                                             }
+                                                             catch ( Exception e )
+                                                             {
+                                                                 _logger.Error ( e ,
+                                                                                 "Failed to handle lock settings change." ) ;
+                                                             }
+                                                         } ) ;
 
         _heightSubscription = _settingsChanges.HeightSettingsChanged
                                               .ObserveOn ( _scheduler )

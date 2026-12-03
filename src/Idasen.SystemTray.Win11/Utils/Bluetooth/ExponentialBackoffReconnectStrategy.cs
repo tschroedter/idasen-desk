@@ -9,7 +9,7 @@ namespace Idasen.SystemTray.Win11.Utils.Bluetooth ;
 public class ExponentialBackoffReconnectStrategy : IBluetoothReconnectStrategy
 {
     private readonly double       _backoffMultiplier ;
-    private readonly object       _executionLock = new( ) ;
+    private readonly Lock         _executionLock = new( ) ;
     private readonly int          _initialDelayMs ;
     private readonly ILogger      _logger ;
     private readonly int          _maxDelayMs ;

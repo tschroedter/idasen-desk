@@ -3,17 +3,14 @@ using Serilog ;
 
 namespace Idasen.SystemTray.Win11.ViewModels.Pages ;
 
-public sealed class SettingsValidationCoordinator
+public sealed class SettingsValidationCoordinator (
+    IHeightSettingsValidator validator ,
+    ILogger logger )
 {
-    private readonly ILogger                  _logger ;
-    private readonly IHeightSettingsValidator _validator ;
+    private readonly ILogger _logger = logger ?? throw new ArgumentNullException ( nameof ( logger ) ) ;
 
-    public SettingsValidationCoordinator ( IHeightSettingsValidator validator ,
-                                           ILogger logger )
-    {
-        _validator = validator ?? throw new ArgumentNullException ( nameof ( validator ) ) ;
-        _logger    = logger    ?? throw new ArgumentNullException ( nameof ( logger ) ) ;
-    }
+    private readonly IHeightSettingsValidator _validator =
+        validator ?? throw new ArgumentNullException ( nameof ( validator ) ) ;
 
     public void ValidateMinMax ( bool isLoadingSettings ,
                                  uint minHeight ,

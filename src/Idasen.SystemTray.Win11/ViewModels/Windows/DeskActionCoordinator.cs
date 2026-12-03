@@ -2,14 +2,10 @@ using Idasen.SystemTray.Win11.Interfaces ;
 
 namespace Idasen.SystemTray.Win11.ViewModels.Windows ;
 
-public sealed class DeskActionCoordinator
+public sealed class DeskActionCoordinator ( IUiDeskManager uiDeskManager )
 {
-    private readonly IUiDeskManager _uiDeskManager ;
-
-    public DeskActionCoordinator ( IUiDeskManager uiDeskManager )
-    {
-        _uiDeskManager = uiDeskManager ?? throw new ArgumentNullException ( nameof ( uiDeskManager ) ) ;
-    }
+    private readonly IUiDeskManager _uiDeskManager =
+        uiDeskManager ?? throw new ArgumentNullException ( nameof ( uiDeskManager ) ) ;
 
     public bool IsActionInProgress { get ; private set ; }
 

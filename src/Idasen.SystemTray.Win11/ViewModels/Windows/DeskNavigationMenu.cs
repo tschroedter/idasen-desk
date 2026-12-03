@@ -53,8 +53,8 @@ public sealed class DeskNavigationMenu : IDisposable
         _closeHandler      = closeHandler      ?? throw new ArgumentNullException ( nameof ( closeHandler ) ) ;
         _exitHandler       = exitHandler       ?? throw new ArgumentNullException ( nameof ( exitHandler ) ) ;
 
-        MenuItems       = new ObservableCollection < object > ( ) ;
-        FooterMenuItems = new ObservableCollection < object > ( ) ;
+        MenuItems       = [] ;
+        FooterMenuItems = [] ;
 
         var heightSettings = _settingsManager.CurrentSettings.HeightSettings ;
 

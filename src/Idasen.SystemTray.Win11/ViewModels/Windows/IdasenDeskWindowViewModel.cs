@@ -8,6 +8,7 @@ using System.Windows.Input ;
 using Idasen.SystemTray.Win11.Interfaces ;
 using Idasen.SystemTray.Win11.Utils ;
 using Idasen.SystemTray.Win11.ViewModels.Pages ;
+using JetBrains.Annotations ;
 using Wpf.Ui.Controls ;
 using ILogger = Serilog.ILogger ;
 using MenuItem = Wpf.Ui.Controls.MenuItem ;
@@ -29,11 +30,22 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
 
     private readonly DeskActionCoordinator _actionCoordinator ;
 
+    [UsedImplicitly]
     private readonly NavigationViewItem ? _closeWindowViewItem ;
+
+    [UsedImplicitly]
     private readonly NavigationViewItem ? _connectViewItem ;
+
+    [UsedImplicitly]
     private readonly NavigationViewItem ? _custom1ViewItem ;
+
+    [UsedImplicitly]
     private readonly NavigationViewItem ? _custom2ViewItem ;
+
+    [UsedImplicitly]
     private readonly NavigationViewItem ? _disconnectViewItem ;
+
+    [UsedImplicitly]
     private readonly NavigationViewItem ? _exitViewItem ;
 
     private readonly ILogger _logger ;
@@ -54,22 +66,28 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
     private readonly ISettingsManager          _settingsManager ;
 
     // Cached commands
+    [UsedImplicitly]
     private readonly NavigationViewItem ? _sitViewItem ;
+
+    [UsedImplicitly]
     private readonly NavigationViewItem ? _standViewItem ;
 
     private readonly StatusBarInfoViewModelBase _statusBarInfoViewModel ;
+
+    [UsedImplicitly]
     private readonly NavigationViewItem ?       _stopViewItem ;
+
     private readonly IUiDeskManager             _uiDeskManager ;
 
     [ ObservableProperty ] private string _applicationTitle = "Idasen Desk" ;
 
     private ContextMenu ? _contextMenu ;
 
-    [ ObservableProperty ] private ObservableCollection < object > _footerMenuItems = [] ;
+    [ ObservableProperty ] private ObservableCollection < object > _footerMenuItems ;
 
     private bool _isInitialized ;
 
-    [ ObservableProperty ] private ObservableCollection < object > _menuItems = [] ;
+    [ ObservableProperty ] private ObservableCollection < object > _menuItems ;
 
     private                        NotifyIcon ?    _notifyIcon ;
     [ ObservableProperty ] private string          _statusBarMessage ;

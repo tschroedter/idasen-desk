@@ -7,14 +7,27 @@ using Serilog ;
 
 namespace Idasen.SystemTray.Win11.ViewModels.Pages ;
 
-public sealed class SettingsPersistenceCoordinator : IDisposable
+public sealed class SettingsPersistenceCoordinator (
+    ISettingsSynchronizer synchronizer ,
+    ILoggingSettingsManager settingsManager ,
+    IMainWindow mainWindow ,
+    IScheduler scheduler ,
+    ILogger logger ,
+    Func < bool > isLoadingSettings )
+    : IDisposable
 {
-    private readonly Func < bool >           _isLoadingSettings ;
-    private readonly ILogger                 _logger ;
-    private readonly IMainWindow             _mainWindow ;
-    private readonly IScheduler              _scheduler ;
-    private readonly ILoggingSettingsManager _settingsManager ;
-    private readonly ISettingsSynchronizer   _synchronizer ;
+    private readonly Func < bool > _isLoadingSettings =
+        isLoadingSettings ?? throw new ArgumentNullException ( nameof ( isLoadingSettings ) ) ;
+
+    private readonly ILogger     _logger     = logger     ?? throw new ArgumentNullException ( nameof ( logger ) ) ;
+    private readonly IMainWindow _mainWindow = mainWindow ?? throw new ArgumentNullException ( nameof ( mainWindow ) ) ;
+    private readonly IScheduler  _scheduler  = scheduler  ?? throw new ArgumentNullException ( nameof ( scheduler ) ) ;
+
+    private readonly ILoggingSettingsManager _settingsManager =
+        settingsManager ?? throw new ArgumentNullException ( nameof ( settingsManager ) ) ;
+
+    private readonly ISettingsSynchronizer _synchronizer =
+        synchronizer ?? throw new ArgumentNullException ( nameof ( synchronizer ) ) ;
 
     private IDisposable ?        _autoSaveSubscription ;
     private bool                 _disposed ;
@@ -22,22 +35,6 @@ public sealed class SettingsPersistenceCoordinator : IDisposable
     private IDisposable ?        _settingsSavedSubscription ;
     private bool                 _started ;
     private IDisposable ?        _visibilitySubscription ;
-
-    public SettingsPersistenceCoordinator (
-        ISettingsSynchronizer synchronizer ,
-        ILoggingSettingsManager settingsManager ,
-        IMainWindow mainWindow ,
-        IScheduler scheduler ,
-        ILogger logger ,
-        Func < bool > isLoadingSettings )
-    {
-        _synchronizer      = synchronizer      ?? throw new ArgumentNullException ( nameof ( synchronizer ) ) ;
-        _settingsManager   = settingsManager   ?? throw new ArgumentNullException ( nameof ( settingsManager ) ) ;
-        _mainWindow        = mainWindow        ?? throw new ArgumentNullException ( nameof ( mainWindow ) ) ;
-        _scheduler         = scheduler         ?? throw new ArgumentNullException ( nameof ( scheduler ) ) ;
-        _logger            = logger            ?? throw new ArgumentNullException ( nameof ( logger ) ) ;
-        _isLoadingSettings = isLoadingSettings ?? throw new ArgumentNullException ( nameof ( isLoadingSettings ) ) ;
-    }
 
     public void Dispose ( )
     {
@@ -49,7 +46,6 @@ public sealed class SettingsPersistenceCoordinator : IDisposable
         _visibilitySubscription?.Dispose ( ) ;
         _settings = null ;
         _disposed = true ;
-        GC.SuppressFinalize ( this ) ;
     }
 
     public void Start ( ISettingsViewModel settings ,
@@ -93,7 +89,17 @@ public sealed class SettingsPersistenceCoordinator : IDisposable
         _visibilitySubscription = _mainWindow.VisibilityChanged
                                              .Where ( visibility => visibility != Visibility.Visible )
                                              .Subscribe ( async void ( _ ) =>
-                                                              await StoreAfterVisibilityChange ( settings ) ) ;
+                                                          {
+                                                              try
+                                                              {
+                                                                  await StoreAfterVisibilityChange ( settings ) ;
+                                                              }
+                                                              catch ( Exception e )
+                                                              {
+                                                                  _logger.Error ( e ,
+                                                                                  "Failed to store settings after visibility change" ) ;
+                                                              }
+                                                          } ) ;
 
         _started = true ;
     }

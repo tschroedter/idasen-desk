@@ -10,7 +10,7 @@ namespace Idasen.SystemTray.Win11.Utils.Bluetooth ;
 public sealed class BluetoothConnectionMonitor : IBluetoothConnectionMonitor
 {
     private readonly ILogger      _logger ;
-    private readonly object       _syncRoot = new( ) ;
+    private readonly Lock         _syncRoot = new( ) ;
     private readonly TimeProvider _timeProvider ;
     private readonly TimeSpan     _timeout ;
     private readonly ITimer       _watchdogTimer ;
