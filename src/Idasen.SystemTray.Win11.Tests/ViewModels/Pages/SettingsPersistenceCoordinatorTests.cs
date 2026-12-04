@@ -1,6 +1,7 @@
 using System.ComponentModel ;
 using System.Reactive.Subjects ;
 using System.Windows ;
+using FluentAssertions ;
 using Idasen.SystemTray.Win11.Interfaces ;
 using Idasen.SystemTray.Win11.TraySettings ;
 using Idasen.SystemTray.Win11.Utils ;
@@ -117,18 +118,127 @@ public sealed class SettingsPersistenceCoordinatorTests : IDisposable
     }
 
     [ Fact ]
-    public async Task Dispose_PreventsFurtherVisibilitySaves ( )
+    public async Task Dispose_PreventsFurtherSettingsSavesAndHeightUpdates ( )
     {
         var sut = CreateSut ( ) ;
         sut.Start ( _settings ,
                     _propertyChangedSource ) ;
         sut.Dispose ( ) ;
         _visibilityChanges.OnNext ( Visibility.Hidden ) ;
+        _propertyChangedSource.NotifyChanged ( ) ;
+        _settingsSaved.OnNext ( new Settings { HeightSettings = { LastKnownDeskHeight = 125 } } ) ;
+        _scheduler.AdvanceBy ( TimeSpan.FromMilliseconds ( AppConfiguration.Timeouts.SettingsAutoSaveThrottleMilliseconds + 1 ).Ticks ) ;
         await Task.Yield ( ) ;
 
         await _synchronizer.DidNotReceive ( )
                            .StoreSettingsAsync ( Arg.Any < ISettingsViewModel > ( ) ,
                                                  Arg.Any < CancellationToken > ( ) ) ;
+        _settings.DidNotReceive ( ).LastKnownDeskHeight = Arg.Any < uint > ( ) ;
+    }
+
+    [ Fact ]
+    public void Start_CalledTwice_SubscribesOnlyOnce ( )
+    {
+        using var sut = CreateSut ( ) ;
+        sut.Start ( _settings ,
+                    _propertyChangedSource ) ;
+        sut.Start ( _settings ,
+                    _propertyChangedSource ) ;
+
+        _visibilityChanges.OnNext ( Visibility.Hidden ) ;
+
+        _synchronizer.Received ( 1 ).StoreSettingsAsync ( _settings ,
+                                                          CancellationToken.None ) ;
+    }
+
+    [ Fact ]
+    public void Start_AfterDispose_ThrowsObjectDisposedException ( )
+    {
+        var sut = CreateSut ( ) ;
+        sut.Dispose ( ) ;
+
+        var act = () => sut.Start ( _settings ,
+                                    _propertyChangedSource ) ;
+
+        act.Should ( ).Throw < ObjectDisposedException > ( ) ;
+    }
+
+    [ Fact ]
+    public void Start_WithNullArguments_ThrowsArgumentNullException ( )
+    {
+        using var sut = CreateSut ( ) ;
+
+        var nullSettings = () => sut.Start ( null! ,
+                                             _propertyChangedSource ) ;
+        var nullPropertyChangedSource = () => sut.Start ( _settings ,
+                                                          null! ) ;
+
+        nullSettings.Should ( ).Throw < ArgumentNullException > ( ).WithParameterName ( "settings" ) ;
+        nullPropertyChangedSource.Should ( ).Throw < ArgumentNullException > ( )
+                                 .WithParameterName ( "propertyChangedSource" ) ;
+    }
+
+    [ Fact ]
+    public void PropertyChange_AutoSaveFailure_IsLogged ( )
+    {
+        _synchronizer.StoreSettingsAsync ( Arg.Any < ISettingsViewModel > ( ) ,
+                                           Arg.Any < CancellationToken > ( ) )
+                     .Returns ( Task.FromException ( new IOException ( "write failed" ) ) ) ;
+        using var sut = CreateSut ( ) ;
+        sut.Start ( _settings ,
+                    _propertyChangedSource ) ;
+
+        _propertyChangedSource.NotifyChanged ( ) ;
+        _scheduler.AdvanceBy ( TimeSpan.FromMilliseconds ( AppConfiguration.Timeouts.SettingsAutoSaveThrottleMilliseconds + 1 ).Ticks ) ;
+
+        _logger.Contains ( "Failed to auto-save settings" ).Should ( ).BeTrue ( ) ;
+        _logger.Contains ( "write failed" ).Should ( ).BeTrue ( ) ;
+    }
+
+    [ Fact ]
+    public void HiddenWindow_SaveCanceled_LogsInformation ( )
+    {
+        _synchronizer.StoreSettingsAsync ( Arg.Any < ISettingsViewModel > ( ) ,
+                                           Arg.Any < CancellationToken > ( ) )
+                     .Returns ( Task.FromException ( new OperationCanceledException ( "save canceled" ) ) ) ;
+        using var sut = CreateSut ( ) ;
+        sut.Start ( _settings ,
+                    _propertyChangedSource ) ;
+
+        _visibilityChanges.OnNext ( Visibility.Hidden ) ;
+
+        _logger.Contains ( "Settings save operation was cancelled during visibility change" ).Should ( ).BeTrue ( ) ;
+    }
+
+    [ Fact ]
+    public void HiddenWindow_InvalidOperationDuringSave_LogsError ( )
+    {
+        _synchronizer.StoreSettingsAsync ( Arg.Any < ISettingsViewModel > ( ) ,
+                                           Arg.Any < CancellationToken > ( ) )
+                     .Returns ( Task.FromException ( new InvalidOperationException ( "invalid save" ) ) ) ;
+        using var sut = CreateSut ( ) ;
+        sut.Start ( _settings ,
+                    _propertyChangedSource ) ;
+
+        _visibilityChanges.OnNext ( Visibility.Hidden ) ;
+
+        _logger.Contains ( "Invalid operation while saving settings on visibility change" ).Should ( ).BeTrue ( ) ;
+    }
+
+    [ Fact ]
+    public void HiddenWindow_UnexpectedSaveFailure_LogsError ( )
+    {
+        _synchronizer.StoreSettingsAsync ( Arg.Any < ISettingsViewModel > ( ) ,
+                                           Arg.Any < CancellationToken > ( ) )
+                     .Returns ( Task.FromException ( new IOException ( "unexpected save failure" ) ) ) ;
+        using var sut = CreateSut ( ) ;
+        sut.Start ( _settings ,
+                    _propertyChangedSource ) ;
+
+        _visibilityChanges.OnNext ( Visibility.Hidden ) ;
+
+        _logger.Contains ( "Failed to save settings when visibility changed" ).Should ( ).BeTrue ( ) ;
+        _logger.Contains ( "unexpected save failure" ).Should ( ).BeTrue ( ) ;
     }
 
     private SettingsPersistenceCoordinator CreateSut ( )

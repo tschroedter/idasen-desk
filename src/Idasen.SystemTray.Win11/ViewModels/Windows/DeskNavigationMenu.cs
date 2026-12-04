@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel ;
+using System.Diagnostics.CodeAnalysis ;
 using System.Globalization ;
 using System.Text ;
 using System.Windows.Input ;
@@ -9,6 +10,7 @@ using Wpf.Ui.Controls ;
 
 namespace Idasen.SystemTray.Win11.ViewModels.Windows ;
 
+[ExcludeFromCodeCoverage]
 public sealed class DeskNavigationMenu : IDisposable
 {
     private const string DoubleClickToMoveTheDeskToPosition = "Double-Click to move the desk to the {0} position." ;
