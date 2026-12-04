@@ -13,10 +13,7 @@ public sealed class DeskHotkeyCoordinator (
     IHotkeyManager hotkeyManager ,
     IScheduler scheduler ,
     IUiDispatcher uiDispatcher ,
-    Func < Task > standAsync ,
-    Func < Task > sitAsync ,
-    Func < Task > custom1Async ,
-    Func < Task > custom2Async ) : IDisposable
+    IUiDeskManager uiDeskManager ) : IDisposable
 {
     private IDisposable ? _settingsSubscription ;
 
@@ -68,7 +65,7 @@ public sealed class DeskHotkeyCoordinator (
             await ExecuteHotkeyAsync ( "Standing" ,
                                        nameof ( UiDeskManager.StandAsync ) ,
                                        "standing position" ,
-                                       standAsync ) ;
+                                       uiDeskManager.StandAsync ) ;
         }
         catch ( Exception ex )
         {
@@ -85,7 +82,7 @@ public sealed class DeskHotkeyCoordinator (
             await ExecuteHotkeyAsync ( "Seating" ,
                                        nameof ( UiDeskManager.SitAsync ) ,
                                        "seating position" ,
-                                       sitAsync ) ;
+                                       uiDeskManager.SitAsync ) ;
         }
         catch ( Exception e )
         {
@@ -102,7 +99,7 @@ public sealed class DeskHotkeyCoordinator (
             await ExecuteHotkeyAsync ( "Custom1" ,
                                        nameof ( UiDeskManager.Custom1Async ) ,
                                        "Custom 1 position" ,
-                                       custom1Async ) ;
+                                       uiDeskManager.Custom1Async ) ;
         }
         catch ( Exception ex )
         {
@@ -119,7 +116,7 @@ public sealed class DeskHotkeyCoordinator (
             await ExecuteHotkeyAsync ( "Custom2" ,
                                        nameof ( UiDeskManager.Custom2Async ) ,
                                        "Custom 2 position" ,
-                                       custom2Async ) ;
+                                       uiDeskManager.Custom2Async ) ;
         }
         catch ( Exception ex )
         {

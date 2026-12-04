@@ -41,7 +41,7 @@ public class DeskHotkeyCoordinatorTests
     }
 
     [ Fact ]
-    public void Initialize_StandingHotkeyInvokesAction_AndDisposeUnsubscribes ( )
+    public async Task Initialize_StandingHotkeyInvokesAction_AndDisposeUnsubscribes ( )
     {
         using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
         var       errorManager    = Substitute.For < IErrorManager > ( ) ;
@@ -51,26 +51,25 @@ public class DeskHotkeyCoordinatorTests
         var hotkeyManager = Substitute.For < IHotkeyManager > ( ) ;
         var dispatcher    = CreateDispatcher ( ) ;
         var actionInvoked = false ;
+        var deskManager   = CreateDeskManager ( () =>
+                                                 {
+                                                     actionInvoked = true ;
+                                                     return Task.CompletedTask ;
+                                                 } ) ;
         var sut = new DeskHotkeyCoordinator ( logger ,
                                               errorManager ,
                                               settingsChanges ,
                                               hotkeyManager ,
                                               Scheduler.Immediate ,
                                               dispatcher ,
-                                              ( ) =>
-                                              {
-                                                  actionInvoked = true ;
-                                                  return Task.CompletedTask ;
-                                              } ,
-                                              ( ) => Task.CompletedTask ,
-                                              ( ) => Task.CompletedTask ,
-                                              ( ) => Task.CompletedTask ) ;
+                                              deskManager ) ;
 
         sut.Initialize ( ) ;
         hotkeyManager.StandingHotkeyPressed += Raise.Event < EventHandler < EventArgs > > ( hotkeyManager ,
                                                                                             EventArgs.Empty ) ;
 
         actionInvoked.Should ( ).BeTrue ( ) ;
+        await deskManager.Received ( 1 ).StandAsync ( ) ;
 
         sut.Dispose ( ) ;
         actionInvoked = false ;
@@ -82,7 +81,7 @@ public class DeskHotkeyCoordinatorTests
     }
 
     [ Fact ]
-    public void Initialize_AllHotkeyEventsInvokeTheirMatchingActions ( )
+    public async Task Initialize_AllHotkeyEventsInvokeTheirMatchingActions ( )
     {
         using var logger = new LoggerConfiguration ( ).CreateLogger ( ) ;
         var errorManager = Substitute.For < IErrorManager > ( ) ;
@@ -91,16 +90,17 @@ public class DeskHotkeyCoordinatorTests
         settingsChanges.HotkeySettingsChanged.Returns ( changes ) ;
         var hotkeyManager = Substitute.For < IHotkeyManager > ( ) ;
         var invokedActions = new List < string > ( ) ;
+        var deskManager = CreateDeskManager ( () => RecordAction ( invokedActions , "standing" ) ,
+                                              () => RecordAction ( invokedActions , "seating" ) ,
+                                              () => RecordAction ( invokedActions , "custom1" ) ,
+                                              () => RecordAction ( invokedActions , "custom2" ) ) ;
         var sut = new DeskHotkeyCoordinator ( logger ,
                                               errorManager ,
                                               settingsChanges ,
                                               hotkeyManager ,
                                               Scheduler.Immediate ,
                                               CreateDispatcher ( ) ,
-                                              () => RecordAction ( invokedActions , "standing" ) ,
-                                              () => RecordAction ( invokedActions , "seating" ) ,
-                                              () => RecordAction ( invokedActions , "custom1" ) ,
-                                              () => RecordAction ( invokedActions , "custom2" ) ) ;
+                                              deskManager ) ;
         sut.Initialize ( ) ;
 
         RaiseHotkey ( hotkeyManager , "Standing" ) ;
@@ -109,6 +109,10 @@ public class DeskHotkeyCoordinatorTests
         RaiseHotkey ( hotkeyManager , "Custom2" ) ;
 
         invokedActions.Should ( ).Equal ( "standing" , "seating" , "custom1" , "custom2" ) ;
+        await deskManager.Received ( 1 ).StandAsync ( ) ;
+        await deskManager.Received ( 1 ).SitAsync ( ) ;
+        await deskManager.Received ( 1 ).Custom1Async ( ) ;
+        await deskManager.Received ( 1 ).Custom2Async ( ) ;
         errorManager.DidNotReceive ( ).PublishForMessage ( Arg.Any < string > ( ) , Arg.Any < string > ( ) ) ;
 
         sut.Dispose ( ) ;
@@ -116,7 +120,7 @@ public class DeskHotkeyCoordinatorTests
     }
 
     [ Fact ]
-    public void Initialize_HotkeyActionsFail_PublishesPositionSpecificErrors ( )
+    public async Task Initialize_HotkeyActionsFail_PublishesPositionSpecificErrors ( )
     {
         using var logger = new LoggerConfiguration ( ).CreateLogger ( ) ;
         var errorManager = Substitute.For < IErrorManager > ( ) ;
@@ -124,16 +128,17 @@ public class DeskHotkeyCoordinatorTests
         var settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
         settingsChanges.HotkeySettingsChanged.Returns ( changes ) ;
         var hotkeyManager = Substitute.For < IHotkeyManager > ( ) ;
+        var deskManager = CreateDeskManager ( () => Task.FromException ( new InvalidOperationException ( "stand failed" ) ) ,
+                                              () => Task.FromException ( new InvalidOperationException ( "sit failed" ) ) ,
+                                              () => Task.FromException ( new InvalidOperationException ( "custom1 failed" ) ) ,
+                                              () => Task.FromException ( new InvalidOperationException ( "custom2 failed" ) ) ) ;
         var sut = new DeskHotkeyCoordinator ( logger ,
                                               errorManager ,
                                               settingsChanges ,
                                               hotkeyManager ,
                                               Scheduler.Immediate ,
                                               CreateDispatcher ( ) ,
-                                              () => Task.FromException ( new InvalidOperationException ( "stand failed" ) ) ,
-                                              () => Task.FromException ( new InvalidOperationException ( "sit failed" ) ) ,
-                                              () => Task.FromException ( new InvalidOperationException ( "custom1 failed" ) ) ,
-                                              () => Task.FromException ( new InvalidOperationException ( "custom2 failed" ) ) ) ;
+                                              deskManager ) ;
         sut.Initialize ( ) ;
 
         RaiseHotkey ( hotkeyManager , "Standing" ) ;
@@ -149,6 +154,10 @@ public class DeskHotkeyCoordinatorTests
                                                         Arg.Any < string > ( ) ) ;
         errorManager.Received ( 1 ).PublishForMessage ( "Failed to move desk to Custom 2 position: custom2 failed" ,
                                                         Arg.Any < string > ( ) ) ;
+        await deskManager.Received ( 1 ).StandAsync ( ) ;
+        await deskManager.Received ( 1 ).SitAsync ( ) ;
+        await deskManager.Received ( 1 ).Custom1Async ( ) ;
+        await deskManager.Received ( 1 ).Custom2Async ( ) ;
 
         sut.Dispose ( ) ;
         changes.Dispose ( ) ;
@@ -169,10 +178,7 @@ public class DeskHotkeyCoordinatorTests
                                               hotkeyManager ,
                                               Scheduler.Immediate ,
                                               CreateDispatcher ( ) ,
-                                              () => Task.FromCanceled ( new CancellationToken ( true ) ) ,
-                                              () => Task.CompletedTask ,
-                                              () => Task.CompletedTask ,
-                                              () => Task.CompletedTask ) ;
+                                              CreateDeskManager ( () => Task.FromCanceled ( new CancellationToken ( true ) ) ) ) ;
         sut.Initialize ( ) ;
 
         RaiseHotkey ( hotkeyManager , "Standing" ) ;
@@ -301,6 +307,19 @@ public class DeskHotkeyCoordinatorTests
         }
     }
 
+    private static IUiDeskManager CreateDeskManager ( Func < Task >? standAsync = null ,
+                                                      Func < Task >? sitAsync = null ,
+                                                      Func < Task >? custom1Async = null ,
+                                                      Func < Task >? custom2Async = null )
+    {
+        var deskManager = Substitute.For < IUiDeskManager > ( ) ;
+        deskManager.StandAsync ( ).Returns ( _ => standAsync?.Invoke ( ) ?? Task.CompletedTask ) ;
+        deskManager.SitAsync ( ).Returns ( _ => sitAsync?.Invoke ( ) ?? Task.CompletedTask ) ;
+        deskManager.Custom1Async ( ).Returns ( _ => custom1Async?.Invoke ( ) ?? Task.CompletedTask ) ;
+        deskManager.Custom2Async ( ).Returns ( _ => custom2Async?.Invoke ( ) ?? Task.CompletedTask ) ;
+        return deskManager ;
+    }
+
     private static DeskHotkeyCoordinator CreateSut ( ILogger logger ,
                                                      IErrorManager errorManager ,
                                                      IObserveSettingsChanges settingsChanges ,
@@ -313,10 +332,7 @@ public class DeskHotkeyCoordinatorTests
                                            hotkeyManager ,
                                            Scheduler.Immediate ,
                                            dispatcher ,
-                                           ( ) => Task.CompletedTask ,
-                                           ( ) => Task.CompletedTask ,
-                                           ( ) => Task.CompletedTask ,
-                                           ( ) => Task.CompletedTask ) ;
+                                           Substitute.For < IUiDeskManager > ( ) ) ;
     }
 
     private static IUiDispatcher CreateDispatcher ( )

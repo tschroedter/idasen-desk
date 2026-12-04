@@ -32,28 +32,45 @@ public sealed class DeskNavigationMenu : IDisposable
 
     private bool _disposed ;
 
+    public sealed class EventHandlers
+    {
+        public required MouseButtonEventHandler Sit        { get ; init ; }
+        public required MouseButtonEventHandler Stand      { get ; init ; }
+        public required MouseButtonEventHandler Custom1    { get ; init ; }
+        public required MouseButtonEventHandler Custom2    { get ; init ; }
+        public required MouseButtonEventHandler Stop       { get ; init ; }
+        public required MouseButtonEventHandler Connect    { get ; init ; }
+        public required MouseButtonEventHandler Disconnect { get ; init ; }
+        public required MouseButtonEventHandler Close      { get ; init ; }
+        public required MouseButtonEventHandler Exit       { get ; init ; }
+    }
+
     public DeskNavigationMenu (
         ISettingsManager settingsManager ,
-        MouseButtonEventHandler sitHandler ,
-        MouseButtonEventHandler standHandler ,
-        MouseButtonEventHandler custom1Handler ,
-        MouseButtonEventHandler custom2Handler ,
-        MouseButtonEventHandler stopHandler ,
-        MouseButtonEventHandler connectHandler ,
-        MouseButtonEventHandler disconnectHandler ,
-        MouseButtonEventHandler closeHandler ,
-        MouseButtonEventHandler exitHandler )
+        EventHandlers eventHandlers )
     {
-        _settingsManager   = settingsManager   ?? throw new ArgumentNullException ( nameof ( settingsManager ) ) ;
-        _sitHandler        = sitHandler        ?? throw new ArgumentNullException ( nameof ( sitHandler ) ) ;
-        _standHandler      = standHandler      ?? throw new ArgumentNullException ( nameof ( standHandler ) ) ;
-        _custom1Handler    = custom1Handler    ?? throw new ArgumentNullException ( nameof ( custom1Handler ) ) ;
-        _custom2Handler    = custom2Handler    ?? throw new ArgumentNullException ( nameof ( custom2Handler ) ) ;
-        _stopHandler       = stopHandler       ?? throw new ArgumentNullException ( nameof ( stopHandler ) ) ;
-        _connectHandler    = connectHandler    ?? throw new ArgumentNullException ( nameof ( connectHandler ) ) ;
-        _disconnectHandler = disconnectHandler ?? throw new ArgumentNullException ( nameof ( disconnectHandler ) ) ;
-        _closeHandler      = closeHandler      ?? throw new ArgumentNullException ( nameof ( closeHandler ) ) ;
-        _exitHandler       = exitHandler       ?? throw new ArgumentNullException ( nameof ( exitHandler ) ) ;
+        _settingsManager = settingsManager ?? throw new ArgumentNullException ( nameof ( settingsManager ) ) ;
+        ArgumentNullException.ThrowIfNull ( eventHandlers ) ;
+
+        ArgumentNullException.ThrowIfNull ( eventHandlers.Sit ) ;
+        ArgumentNullException.ThrowIfNull ( eventHandlers.Stand ) ;
+        ArgumentNullException.ThrowIfNull ( eventHandlers.Custom1 ) ;
+        ArgumentNullException.ThrowIfNull ( eventHandlers.Custom2 ) ;
+        ArgumentNullException.ThrowIfNull ( eventHandlers.Stop ) ;
+        ArgumentNullException.ThrowIfNull ( eventHandlers.Connect ) ;
+        ArgumentNullException.ThrowIfNull ( eventHandlers.Disconnect ) ;
+        ArgumentNullException.ThrowIfNull ( eventHandlers.Close ) ;
+        ArgumentNullException.ThrowIfNull ( eventHandlers.Exit ) ;
+
+        _sitHandler        = eventHandlers.Sit ;
+        _standHandler      = eventHandlers.Stand ;
+        _custom1Handler    = eventHandlers.Custom1 ;
+        _custom2Handler    = eventHandlers.Custom2 ;
+        _stopHandler       = eventHandlers.Stop ;
+        _connectHandler    = eventHandlers.Connect ;
+        _disconnectHandler = eventHandlers.Disconnect ;
+        _closeHandler      = eventHandlers.Close ;
+        _exitHandler       = eventHandlers.Exit ;
 
         MenuItems       = [] ;
         FooterMenuItems = [] ;

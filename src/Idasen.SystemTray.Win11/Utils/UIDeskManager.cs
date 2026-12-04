@@ -86,10 +86,7 @@ public sealed class UiDeskManager : IUiDeskManager
                                                          hotkeyManager ,
                                                          scheduler ,
                                                          uiDispatcher ,
-                                                         StandAsync ,
-                                                         SitAsync ,
-                                                         Custom1Async ,
-                                                         Custom2Async ) ;
+                                                         this ) ;
     }
 
     public IObservable < StatusBarInfo > StatusBarInfoChanged => _notificationManager.StatusBarInfoChanged ;
