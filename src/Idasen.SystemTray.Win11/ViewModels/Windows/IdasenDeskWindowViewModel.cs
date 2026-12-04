@@ -72,11 +72,11 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
 
     private ContextMenu ? _contextMenu ;
 
-    [ ObservableProperty ] private ObservableCollection < object > _footerMenuItems ;
+    [ ObservableProperty ] public partial ObservableCollection < object > FooterMenuItems { get ; set ; }
 
     private bool _isInitialized ;
 
-    [ ObservableProperty ] private ObservableCollection < object > _menuItems ;
+    [ ObservableProperty ] public partial ObservableCollection < object > IdasenMenuItems { get ; set ; }
 
     private                        NotifyIcon ?    _notifyIcon ;
     [ ObservableProperty ] private string          _statusBarMessage ;
@@ -125,8 +125,8 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
         _closeWindowViewItem = _navigationMenu.CloseWindowViewItem ;
         _exitViewItem        = _navigationMenu.ExitViewItem ;
 
-        _menuItems       = _navigationMenu.MenuItems ;
-        _footerMenuItems = _navigationMenu.FooterMenuItems ;
+        IdasenMenuItems = _navigationMenu.MenuItems ;
+        FooterMenuItems = _navigationMenu.FooterMenuItems ;
 
         // Cache commands
         // ReSharper disable AsyncVoidLambda
