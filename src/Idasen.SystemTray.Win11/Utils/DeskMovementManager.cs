@@ -11,7 +11,7 @@ public sealed class DeskMovementManager : IDeskMovementManager
     private          Func < IDesk ? > ? _deskAccessor ;
 
     public DeskMovementManager (
-        ILogger          logger ,
+        ILogger logger ,
         ISettingsManager settingsManager )
     {
         ArgumentNullException.ThrowIfNull ( logger ) ;
@@ -26,7 +26,8 @@ public sealed class DeskMovementManager : IDeskMovementManager
         return _deskAccessor?.Invoke ( ) is not null ;
     }
 
-    public async Task MoveToHeightAsync ( uint heightInCentimeters , string operationName )
+    public async Task MoveToHeightAsync ( uint heightInCentimeters ,
+                                          string operationName )
     {
         _logger.Debug ( "Executing {OperationName} to move desk to {HeightInCm} cm..." ,
                         operationName ,

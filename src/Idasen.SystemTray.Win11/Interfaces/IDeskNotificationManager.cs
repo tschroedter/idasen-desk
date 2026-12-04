@@ -8,12 +8,15 @@ public interface IDeskNotificationManager : IDisposable
 {
     IObservable < StatusBarInfo > StatusBarInfoChanged { get ; }
 
-    void Initialize ( NotifyIcon notifyIcon , CancellationToken token ) ;
+    void Initialize ( NotifyIcon notifyIcon ,
+                      CancellationToken token ) ;
 
-    void ShowNotification ( string title , string message , InfoBarSeverity severity ) ;
+    void ShowNotification ( string title ,
+                            string message ,
+                            InfoBarSeverity severity ) ;
 
-    void ShowStatusUpdate ( uint            height ,
-                            string          title ,
-                            string          message ,
+    void ShowStatusUpdate ( uint height ,
+                            string title ,
+                            string message ,
                             InfoBarSeverity severity ) ;
 }

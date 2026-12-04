@@ -8,12 +8,12 @@ namespace Idasen.SystemTray.Win11.Utils.Bluetooth ;
 /// </summary>
 public class ExponentialBackoffReconnectStrategy : IBluetoothReconnectStrategy
 {
-    private readonly double  _backoffMultiplier ;
-    private readonly int     _initialDelayMs ;
+    private readonly double       _backoffMultiplier ;
+    private readonly Lock         _executionLock = new( ) ;
+    private readonly int          _initialDelayMs ;
     private readonly ILogger      _logger ;
     private readonly int          _maxDelayMs ;
     private readonly TimeProvider _timeProvider ;
-    private readonly object       _executionLock = new( ) ;
 
     private Task _executionTail = Task.CompletedTask ;
 
@@ -27,12 +27,12 @@ public class ExponentialBackoffReconnectStrategy : IBluetoothReconnectStrategy
     /// <param name="backoffMultiplier">Multiplier for exponential growth (default: 2.0).</param>
     /// <param name="timeProvider">Provider used to perform retry delays.</param>
     public ExponentialBackoffReconnectStrategy (
-        ILogger       logger ,
-        int           maxRetries        = 5 ,
-        int           initialDelayMs    = 1000 ,
-        int           maxDelayMs        = 30000 ,
-        double        backoffMultiplier = 2.0 ,
-        TimeProvider? timeProvider      = null )
+        ILogger logger ,
+        int maxRetries = 5 ,
+        int initialDelayMs = 1000 ,
+        int maxDelayMs = 30000 ,
+        double backoffMultiplier = 2.0 ,
+        TimeProvider ? timeProvider = null )
     {
         _logger = logger ?? throw new ArgumentNullException ( nameof ( logger ) ) ;
 
@@ -44,11 +44,13 @@ public class ExponentialBackoffReconnectStrategy : IBluetoothReconnectStrategy
             throw new ArgumentOutOfRangeException ( nameof ( initialDelayMs ) ,
                                                     "Initial delay must be greater than zero" ) ;
 
-        if ( maxDelayMs <= 0 || maxDelayMs < initialDelayMs )
+        if ( maxDelayMs <= 0 ||
+             maxDelayMs < initialDelayMs )
             throw new ArgumentOutOfRangeException ( nameof ( maxDelayMs ) ,
                                                     "Maximum delay must be greater than or equal to the initial delay" ) ;
 
-        if ( ! double.IsFinite ( backoffMultiplier ) || backoffMultiplier <= 1 )
+        if ( ! double.IsFinite ( backoffMultiplier ) ||
+             backoffMultiplier <= 1 )
             throw new ArgumentOutOfRangeException ( nameof ( backoffMultiplier ) ,
                                                     "Backoff multiplier must be finite and greater than one" ) ;
 
@@ -69,7 +71,7 @@ public class ExponentialBackoffReconnectStrategy : IBluetoothReconnectStrategy
 
     public async Task < bool > ConnectWithRetryAsync (
         Func < CancellationToken , Task < bool > > connectAction ,
-        CancellationToken                          cancellationToken )
+        CancellationToken cancellationToken )
     {
         ArgumentNullException.ThrowIfNull ( connectAction ) ;
 

@@ -7,9 +7,9 @@ namespace Idasen.SystemTray.Win11.ViewModels.Windows ;
 
 public partial class UpdateAvailableViewModel : ObservableObject , IDisposable
 {
-    private readonly ILogger _logger ;
     private readonly ILatestReleaseLinkService _latestReleaseLinkService ;
-    private readonly IDisposable _updateSubscription ;
+    private readonly ILogger                   _logger ;
+    private readonly IDisposable               _updateSubscription ;
 
     private bool _disposed ;
 
@@ -19,9 +19,9 @@ public partial class UpdateAvailableViewModel : ObservableObject , IDisposable
                                       IUpdateAvailableState updateAvailableState ,
                                       ILatestReleaseLinkService latestReleaseLinkService )
     {
-        _logger                    = logger ;
+        _logger                   = logger ;
         _latestReleaseLinkService = latestReleaseLinkService ;
-        OpenLatestReleaseCommand = new DelegateCommand ( OpenLatestRelease ) ;
+        OpenLatestReleaseCommand  = new DelegateCommand ( OpenLatestRelease ) ;
         UpdateAvailableVisibility = updateAvailableState.IsUpdateAvailable
                                         ? Visibility.Visible
                                         : Visibility.Collapsed ;
@@ -55,10 +55,13 @@ public partial class UpdateAvailableViewModel : ObservableObject , IDisposable
 
     private void SetUpdateAvailableVisibility ( bool available )
     {
-        var visibility = available ? Visibility.Visible : Visibility.Collapsed ;
+        var visibility = available
+                             ? Visibility.Visible
+                             : Visibility.Collapsed ;
         var dispatcher = Application.Current?.Dispatcher ;
 
-        if ( dispatcher is null || dispatcher.CheckAccess ( ) )
+        if ( dispatcher is null ||
+             dispatcher.CheckAccess ( ) )
             UpdateAvailableVisibility = visibility ;
         else
             dispatcher.BeginInvoke ( ( ) => UpdateAvailableVisibility = visibility ) ;

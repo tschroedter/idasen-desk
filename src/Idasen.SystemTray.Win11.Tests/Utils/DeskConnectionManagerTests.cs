@@ -1,3 +1,4 @@
+using Windows.Devices.Bluetooth ;
 using FluentAssertions ;
 using Idasen.BluetoothLE.Linak.Interfaces ;
 using Idasen.SystemTray.Win11.Interfaces ;
@@ -928,7 +929,7 @@ public class DeskConnectionManagerTests : IDisposable
         _desk.BluetoothAddress.Returns ( 123456789UL ) ;
         _deskProvider.TryGetDesk ( Arg.Any < CancellationToken > ( ) )
                      .Returns ( Task.FromResult ( ( true , ( IDesk ? )_desk ) ) ) ;
-        _deskProvider.ConnectionStatus.Returns ( Windows.Devices.Bluetooth.BluetoothConnectionStatus.Connected ) ;
+        _deskProvider.ConnectionStatus.Returns ( BluetoothConnectionStatus.Connected ) ;
 
         _reconnectStrategy.ConnectWithRetryAsync (
                                                   Arg.Any < Func < CancellationToken , Task < bool > > > ( ) ,
@@ -953,7 +954,7 @@ public class DeskConnectionManagerTests : IDisposable
         var disconnectedEventRaised = false ;
         manager.Disconnected += ( _ , _ ) => disconnectedEventRaised = true ;
 
-        _connectionMonitor.ClearReceivedCalls();
+        _connectionMonitor.ClearReceivedCalls ( ) ;
 
         // Act
         _connectionMonitor.StaleConnectionDetected += Raise.Event < EventHandler > ( _connectionMonitor ,
@@ -963,7 +964,8 @@ public class DeskConnectionManagerTests : IDisposable
 
         // Assert
         disconnectedEventRaised.Should ( ).BeFalse ( ) ;
-        _connectionMonitor.Received ( 1 ).StartMonitoring ( ) ; // Should restart monitoring since connection is still valid
+        _connectionMonitor.Received ( 1 )
+                          .StartMonitoring ( ) ; // Should restart monitoring since connection is still valid
         await _reconnectStrategy.Received ( 1 ).ConnectWithRetryAsync (
                                                                        Arg.Any < Func < CancellationToken ,
                                                                            Task < bool > > > ( ) ,

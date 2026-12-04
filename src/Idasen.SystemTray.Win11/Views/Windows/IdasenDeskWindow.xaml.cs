@@ -19,9 +19,9 @@ public partial class IdasenDeskWindow : INavigationWindow , IMainWindow , IDispo
     private readonly Subject < Visibility > _visibilityChanged = new( ) ;
     private          bool                   _disposed ;
 
-    public IdasenDeskWindow ( IdasenDeskWindowViewModel   viewModel ,
+    public IdasenDeskWindow ( IdasenDeskWindowViewModel viewModel ,
                               INavigationViewPageProvider pageService ,
-                              INavigationService          navigationService )
+                              INavigationService navigationService )
     {
         ViewModel   = viewModel ;
         DataContext = this ;
@@ -81,7 +81,8 @@ public partial class IdasenDeskWindow : INavigationWindow , IMainWindow , IDispo
         Close ( ) ;
     }
 
-    private void IdasenNotifyIcon_OnLeftClick ( object sender , RoutedEventArgs e )
+    private void IdasenNotifyIcon_OnLeftClick ( object sender ,
+                                                RoutedEventArgs e )
     {
         // Toggle: If visible -> hide; if hidden/minimized -> show and activate
         if ( Visibility == Visibility.Visible )
@@ -122,7 +123,8 @@ public partial class IdasenDeskWindow : INavigationWindow , IMainWindow , IDispo
         Closing += OnWindowClosing ;
     }
 
-    private void OnWindowClosing ( object ? sender , CancelEventArgs e )
+    private void OnWindowClosing ( object ? sender ,
+                                   CancelEventArgs e )
     {
         // Cancel close and hide instead
         e.Cancel      = true ;

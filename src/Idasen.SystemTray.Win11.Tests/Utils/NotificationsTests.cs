@@ -9,19 +9,24 @@ namespace Idasen.SystemTray.Win11.Tests.Utils ;
 
 public sealed class NotificationsTests : IDisposable
 {
+    private readonly Notifications    _notifications ;
     private readonly ISettingsManager _settingsManager ;
     private readonly IToastService    _toastService ;
-    private readonly Notifications    _notifications ;
 
     public NotificationsTests ( )
     {
         _settingsManager = Substitute.For < ISettingsManager > ( ) ;
         var logger = new InMemoryLogger ( ) ;
-        _toastService    = Substitute.For < IToastService > ( ) ;
-        _notifications   = new Notifications ( logger ,
-                                              _settingsManager ,
-                                              Substitute.For < IVersionProvider > ( ) ,
-                                              _toastService ) ;
+        _toastService = Substitute.For < IToastService > ( ) ;
+        _notifications = new Notifications ( logger ,
+                                             _settingsManager ,
+                                             Substitute.For < IVersionProvider > ( ) ,
+                                             _toastService ) ;
+    }
+
+    public void Dispose ( )
+    {
+        _notifications.Dispose ( ) ;
     }
 
     [ Fact ]
@@ -37,7 +42,9 @@ public sealed class NotificationsTests : IDisposable
         } ) ;
 
         // Act
-        _notifications.Show ( "Title" , "Text" , InfoBarSeverity.Informational ) ;
+        _notifications.Show ( "Title" ,
+                              "Text" ,
+                              InfoBarSeverity.Informational ) ;
 
         // Assert
         _toastService.DidNotReceive ( ).Show ( Arg.Any < NotificationParameters > ( ) ) ;
@@ -56,13 +63,17 @@ public sealed class NotificationsTests : IDisposable
         } ) ;
 
         // Act
-        _notifications.Show ( "Title" , "Text" , InfoBarSeverity.Informational , alwaysShow: true ) ;
+        _notifications.Show ( "Title" ,
+                              "Text" ,
+                              InfoBarSeverity.Informational ,
+                              true ) ;
 
         // Assert
         _toastService.Received ( 1 ).Show ( Arg.Is < NotificationParameters > ( parameters =>
-            parameters.Title == "Title" &&
-            parameters.Text == "Text" &&
-            parameters.Severity == InfoBarSeverity.Informational ) ) ;
+                                                                                    parameters.Title == "Title" &&
+                                                                                    parameters.Text  == "Text"  &&
+                                                                                    parameters.Severity ==
+                                                                                    InfoBarSeverity.Informational ) ) ;
     }
 
     [ Fact ]
@@ -78,17 +89,15 @@ public sealed class NotificationsTests : IDisposable
         } ) ;
 
         // Act
-        _notifications.Show ( "Title" , "Text" , InfoBarSeverity.Informational ) ;
+        _notifications.Show ( "Title" ,
+                              "Text" ,
+                              InfoBarSeverity.Informational ) ;
 
         // Assert
         _toastService.Received ( 1 ).Show ( Arg.Is < NotificationParameters > ( parameters =>
-            parameters.Title == "Title" &&
-            parameters.Text == "Text" &&
-            parameters.Severity == InfoBarSeverity.Informational ) ) ;
-    }
-
-    public void Dispose ( )
-    {
-        _notifications.Dispose ( ) ;
+                                                                                    parameters.Title == "Title" &&
+                                                                                    parameters.Text  == "Text"  &&
+                                                                                    parameters.Severity ==
+                                                                                    InfoBarSeverity.Informational ) ) ;
     }
 }

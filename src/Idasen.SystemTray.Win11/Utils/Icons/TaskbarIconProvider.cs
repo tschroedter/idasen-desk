@@ -22,9 +22,9 @@ public class TaskbarIconProvider : ITaskbarIconProvider
     private          bool                _isInitialized ;
     private          ILogger ?           _logger ;
 
-    public TaskbarIconProvider ( IScheduler          scheduler ,
+    public TaskbarIconProvider ( IScheduler scheduler ,
                                  IDynamicIconCreator creator ,
-                                 ISettingsManager    manager )
+                                 ISettingsManager manager )
     {
         Guard.ArgumentNotNull ( scheduler ,
                                 nameof ( scheduler ) ) ;
@@ -47,8 +47,8 @@ public class TaskbarIconProvider : ITaskbarIconProvider
     }
 
     public void Initialize (
-        ILogger      logger ,
-        IDesk        desk ,
+        ILogger logger ,
+        IDesk desk ,
         NotifyIcon ? notifyIcon )
     {
         Guard.ArgumentNotNull ( logger ,

@@ -10,7 +10,8 @@ public class DefaultExceptionHandler : IExceptionHandler
         return true ;
     }
 
-    public void Handle ( Exception exception , ILogger logger )
+    public void Handle ( Exception exception ,
+                         ILogger logger )
     {
 #pragma warning disable CA2254
         logger.Error ( exception ,

@@ -12,7 +12,7 @@ public partial class HomePage : INavigableView < DashboardViewModel >
     private readonly IDonateService _donateService ;
 
     public HomePage ( DashboardViewModel viewModel ,
-                      IDonateService     donateService )
+                      IDonateService donateService )
     {
         ViewModel      = viewModel ;
         DataContext    = this ;
@@ -23,7 +23,8 @@ public partial class HomePage : INavigableView < DashboardViewModel >
 
     public DashboardViewModel ViewModel { get ; }
 
-    private void DonateImage_OnClick ( object sender , MouseButtonEventArgs e )
+    private void DonateImage_OnClick ( object sender ,
+                                       MouseButtonEventArgs e )
     {
         _donateService.OpenDonateUrl ( ) ;
     }

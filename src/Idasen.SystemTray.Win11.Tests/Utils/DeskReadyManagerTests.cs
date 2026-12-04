@@ -165,8 +165,8 @@ public class DeskReadyManagerTests
     }
 
     private static async Task EventuallyAsync ( Func < Task > assertion ,
-                                                int           timeoutMs = 2000 ,
-                                                int           pollMs    = 25 )
+                                                int timeoutMs = 2000 ,
+                                                int pollMs = 25 )
     {
         var         timeout       = DateTime.UtcNow.AddMilliseconds ( timeoutMs ) ;
         Exception ? lastException = null ;
