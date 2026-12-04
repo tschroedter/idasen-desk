@@ -60,23 +60,6 @@ public class Notifications : INotifications
                alwaysShow ) ;
     }
 
-    protected virtual void Dispose ( bool disposing )
-    {
-        if ( ! _disposedValue )
-        {
-            if ( disposing )
-            {
-                // Dispose managed state (managed objects)
-                _showSubscribe.Dispose ( ) ;
-                _showSubject.Dispose ( ) ;
-            }
-
-            // Free unmanaged resources (if any) and set large fields to null
-
-            _disposedValue = true ;
-        }
-    }
-
     public void Show ( NotificationParameters parameters ,
                        bool alwaysShow = false )
     {
@@ -142,4 +125,22 @@ public class Notifications : INotifications
                    } ,
                    token ) ;
     }
+
+    protected virtual void Dispose(bool disposing)
+    {
+        if (!_disposedValue)
+        {
+            if (disposing)
+            {
+                // Dispose managed state (managed objects)
+                _showSubscribe.Dispose();
+                _showSubject.Dispose();
+            }
+
+            // Free unmanaged resources (if any) and set large fields to null
+
+            _disposedValue = true;
+        }
+    }
+
 }
