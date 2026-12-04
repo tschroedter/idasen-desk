@@ -1,4 +1,4 @@
-using System.Diagnostics.CodeAnalysis ;
+﻿using System.Diagnostics.CodeAnalysis ;
 using System.Windows.Controls ;
 using System.Windows.Controls.Primitives ;
 using System.Windows.Input ;
@@ -75,7 +75,7 @@ public partial class SettingsPage : INavigableView < SettingsViewModel >
     }
 
     private void LogPopupPlacementTarget ( Popup ? popup ,
-                                           string  source )
+                                           string source )
     {
         if ( popup is null )
             return ;
@@ -97,9 +97,9 @@ public partial class SettingsPage : INavigableView < SettingsViewModel >
             _logger.Debug ( "Returning early - inside ComboBox" ) ;
     }
 
-    private static void ScrollHost ( ScrollViewer      hostScrollViewer ,
+    private static void ScrollHost ( ScrollViewer hostScrollViewer ,
                                      DependencyObject ? originalSource ,
-                                     int               delta )
+                                     int delta )
     {
         var steps = IsOverExpander ( originalSource )
                         ? 3

@@ -106,7 +106,7 @@ public sealed class SettingsValidationCoordinatorTests : IDisposable
                               100 ) ;
 
         _logger.Output.Should ( ).Contain ( "Invalid min/max constraints" )
-                .And.Contain ( "must be less than maximum height" ) ;
+               .And.Contain ( "must be less than maximum height" ) ;
     }
 
     [ Fact ]
@@ -119,7 +119,7 @@ public sealed class SettingsValidationCoordinatorTests : IDisposable
                               "standing" ) ;
 
         _logger.Output.Should ( ).Contain ( "Invalid standing height" )
-                .And.Contain ( "below the desk minimum" ) ;
+               .And.Contain ( "below the desk minimum" ) ;
     }
 
     [ Fact ]
@@ -142,23 +142,33 @@ public sealed class SettingsValidationCoordinatorTests : IDisposable
         settings.Custom2.Returns ( 85u ) ;
         settings.MinHeight.Returns ( 60u ) ;
         settings.MaxHeight.Returns ( 127u ) ;
-        var expected = ValidationResult.Failure ( "validation error" ) ;
+        var expected  = ValidationResult.Failure ( "validation error" ) ;
         var validator = Substitute.For < IHeightSettingsValidator > ( ) ;
-        validator.ValidateAllHeights ( 120 , 75 , 100 , 85 , 60 , 127 ).Returns ( expected ) ;
+        validator.ValidateAllHeights ( 120 ,
+                                       75 ,
+                                       100 ,
+                                       85 ,
+                                       60 ,
+                                       127 ).Returns ( expected ) ;
         var sut = new SettingsValidationCoordinator ( validator ,
                                                       _logger.Logger ) ;
 
         var result = sut.ValidateAll ( settings ) ;
 
         result.Should ( ).BeSameAs ( expected ) ;
-        validator.Received ( 1 ).ValidateAllHeights ( 120 , 75 , 100 , 85 , 60 , 127 ) ;
+        validator.Received ( 1 ).ValidateAllHeights ( 120 ,
+                                                      75 ,
+                                                      100 ,
+                                                      85 ,
+                                                      60 ,
+                                                      127 ) ;
         _logger.Output.Should ( ).BeEmpty ( ) ;
     }
 
     [ Fact ]
     public void ValidateAll_WithNullSettings_ThrowsArgumentNullException ( )
     {
-        var act = () => _sut.ValidateAll ( null! ) ;
+        var act = ( ) => _sut.ValidateAll ( null! ) ;
 
         act.Should ( ).Throw < ArgumentNullException > ( ).WithParameterName ( "settings" ) ;
     }
@@ -166,10 +176,10 @@ public sealed class SettingsValidationCoordinatorTests : IDisposable
     [ Fact ]
     public void Constructor_WithNullDependencies_ThrowsArgumentNullException ( )
     {
-        var nullValidator = () => new SettingsValidationCoordinator ( null! ,
-                                                                      _logger.Logger ) ;
-        var nullLogger = () => new SettingsValidationCoordinator ( new HeightSettingsValidator ( ) ,
-                                                                   null! ) ;
+        var nullValidator = ( ) => new SettingsValidationCoordinator ( null! ,
+                                                                       _logger.Logger ) ;
+        var nullLogger = ( ) => new SettingsValidationCoordinator ( new HeightSettingsValidator ( ) ,
+                                                                    null! ) ;
 
         nullValidator.Should ( ).Throw < ArgumentNullException > ( ).WithParameterName ( "validator" ) ;
         nullLogger.Should ( ).Throw < ArgumentNullException > ( ).WithParameterName ( "logger" ) ;

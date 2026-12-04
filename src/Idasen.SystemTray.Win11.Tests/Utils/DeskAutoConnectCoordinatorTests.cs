@@ -18,7 +18,7 @@ public class DeskAutoConnectCoordinatorTests
         var             calls           = new List < string > ( ) ;
         await using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
         var             settingsManager = Substitute.For < ISettingsManager > ( ) ;
-        var             settings        = new Settings
+        var settings = new Settings
         {
             HotkeySettings =
             {
@@ -95,7 +95,7 @@ public class DeskAutoConnectCoordinatorTests
     {
         await using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
         var             settingsManager = Substitute.For < ISettingsManager > ( ) ;
-        var             settings        = new Settings
+        var settings = new Settings
         {
             HotkeySettings =
             {

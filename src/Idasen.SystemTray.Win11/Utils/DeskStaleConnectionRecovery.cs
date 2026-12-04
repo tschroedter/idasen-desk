@@ -14,7 +14,7 @@ public sealed class DeskStaleConnectionRecovery (
     Func < Task > reconnect ,
     IErrorManager errorManager )
 {
-    private          int                                  _recoveryInProgress ;
+    private int _recoveryInProgress ;
 
     public void OnStaleConnectionDetected ( object ? sender ,
                                             EventArgs e )
@@ -50,7 +50,7 @@ public sealed class DeskStaleConnectionRecovery (
             catch ( Exception ex )
             {
                 logger.Warning ( ex ,
-                                  "Error disposing stale desk connection" ) ;
+                                 "Error disposing stale desk connection" ) ;
             }
 
             raiseDisconnected ( ) ;
@@ -61,7 +61,7 @@ public sealed class DeskStaleConnectionRecovery (
         catch ( Exception ex )
         {
             logger.Error ( ex ,
-                            "Failed to reconnect after stale connection detection" ) ;
+                           "Failed to reconnect after stale connection detection" ) ;
             errorManager.PublishForMessage ( "Failed to reconnect - connection was stale" ) ;
         }
         finally

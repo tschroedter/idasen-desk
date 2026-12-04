@@ -10,7 +10,7 @@ using Wpf.Ui.Controls ;
 
 namespace Idasen.SystemTray.Win11.ViewModels.Windows ;
 
-[ExcludeFromCodeCoverage]
+[ ExcludeFromCodeCoverage ]
 public sealed class DeskNavigationMenu : IDisposable
 {
     private const string DoubleClickToMoveTheDeskToPosition = "Double-Click to move the desk to the {0} position." ;
@@ -31,19 +31,6 @@ public sealed class DeskNavigationMenu : IDisposable
     private readonly MouseButtonEventHandler _stopHandler ;
 
     private bool _disposed ;
-
-    public sealed class EventHandlers
-    {
-        public required MouseButtonEventHandler Sit        { get ; init ; }
-        public required MouseButtonEventHandler Stand      { get ; init ; }
-        public required MouseButtonEventHandler Custom1    { get ; init ; }
-        public required MouseButtonEventHandler Custom2    { get ; init ; }
-        public required MouseButtonEventHandler Stop       { get ; init ; }
-        public required MouseButtonEventHandler Connect    { get ; init ; }
-        public required MouseButtonEventHandler Disconnect { get ; init ; }
-        public required MouseButtonEventHandler Close      { get ; init ; }
-        public required MouseButtonEventHandler Exit       { get ; init ; }
-    }
 
     public DeskNavigationMenu (
         ISettingsManager settingsManager ,
@@ -229,5 +216,18 @@ public sealed class DeskNavigationMenu : IDisposable
         item.ToolTip = string.Format ( CultureInfo.InvariantCulture ,
                                        DoubleClickToMoveTheDeskToPositionFormat ,
                                        name ) ;
+    }
+
+    public sealed class EventHandlers
+    {
+        public required MouseButtonEventHandler Sit        { get ; init ; }
+        public required MouseButtonEventHandler Stand      { get ; init ; }
+        public required MouseButtonEventHandler Custom1    { get ; init ; }
+        public required MouseButtonEventHandler Custom2    { get ; init ; }
+        public required MouseButtonEventHandler Stop       { get ; init ; }
+        public required MouseButtonEventHandler Connect    { get ; init ; }
+        public required MouseButtonEventHandler Disconnect { get ; init ; }
+        public required MouseButtonEventHandler Close      { get ; init ; }
+        public required MouseButtonEventHandler Exit       { get ; init ; }
     }
 }

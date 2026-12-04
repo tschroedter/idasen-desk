@@ -156,9 +156,9 @@ public sealed class GitHubReleaseVersionServiceTests
         using var logger          = new InMemoryLogger ( ) ;
         var       versionProvider = Substitute.For < IVersionProvider > ( ) ;
         versionProvider.GetVersion ( ).Returns ( "v1.2.3" ) ;
-        var notifications = Substitute.For < INotifications > ( ) ;
-        var handler       = new CountingStubHttpMessageHandler ( ) ;
-        using var httpClient = new HttpClient ( handler ) ;
+        var       notifications = Substitute.For < INotifications > ( ) ;
+        var       handler       = new CountingStubHttpMessageHandler ( ) ;
+        using var httpClient    = new HttpClient ( handler ) ;
         httpClient.BaseAddress = new Uri ( "https://api.github.com/" ) ;
         var updateAvailableState = Substitute.For < IUpdateAvailableState > ( ) ;
         var firstCheckCompleted  = new TaskCompletionSource ( TaskCreationOptions.RunContinuationsAsynchronously ) ;

@@ -104,7 +104,8 @@ public sealed class DeskSettingsChangeHandlerTests : IDisposable
     public async Task LockChange_WhenLockFails_LogsError ( )
     {
         var uiDeskManager = Substitute.For < IUiDeskManager > ( ) ;
-        uiDeskManager.MoveLockAsync ( ).Returns ( Task.FromException ( new InvalidOperationException ( "lock failed" ) ) ) ;
+        uiDeskManager.MoveLockAsync ( )
+                     .Returns ( Task.FromException ( new InvalidOperationException ( "lock failed" ) ) ) ;
         using var sut = CreateSut ( uiDeskManager ,
                                     ( ) => { } ) ;
         sut.Subscribe ( ) ;
@@ -120,7 +121,8 @@ public sealed class DeskSettingsChangeHandlerTests : IDisposable
     public async Task LockChange_WhenUnlockFails_LogsError ( )
     {
         var uiDeskManager = Substitute.For < IUiDeskManager > ( ) ;
-        uiDeskManager.MoveUnlockAsync ( ).Returns ( Task.FromException ( new InvalidOperationException ( "unlock failed" ) ) ) ;
+        uiDeskManager.MoveUnlockAsync ( )
+                     .Returns ( Task.FromException ( new InvalidOperationException ( "unlock failed" ) ) ) ;
         using var sut = CreateSut ( uiDeskManager ,
                                     ( ) => { } ) ;
         sut.Subscribe ( ) ;
@@ -142,7 +144,10 @@ public sealed class DeskSettingsChangeHandlerTests : IDisposable
                                                   uiDeskManager ,
                                                   _logger.Logger ,
                                                   ( ) => { } ,
-                                                  _ => Task.FromException ( new InvalidOperationException ( "delay failed" ) ) ) ;
+                                                  _ =>
+                                                      Task
+                                                         .FromException ( new
+                                                                              InvalidOperationException ( "delay failed" ) ) ) ;
         using ( sut )
         {
             sut.Subscribe ( ) ;
@@ -159,7 +164,8 @@ public sealed class DeskSettingsChangeHandlerTests : IDisposable
     public async Task AdvancedChange_WhenDisconnectFails_LogsErrorAndSkipsReconnect ( )
     {
         var uiDeskManager = Substitute.For < IUiDeskManager > ( ) ;
-        uiDeskManager.DisconnectAsync ( ).Returns ( Task.FromException ( new InvalidOperationException ( "disconnect failed" ) ) ) ;
+        uiDeskManager.DisconnectAsync ( )
+                     .Returns ( Task.FromException ( new InvalidOperationException ( "disconnect failed" ) ) ) ;
         var sut = new DeskSettingsChangeHandler ( CreateSettingsChanges ( ) ,
                                                   Scheduler.Immediate ,
                                                   uiDeskManager ,
@@ -183,7 +189,8 @@ public sealed class DeskSettingsChangeHandlerTests : IDisposable
     {
         var uiDeskManager = Substitute.For < IUiDeskManager > ( ) ;
         uiDeskManager.DisconnectAsync ( ).Returns ( Task.CompletedTask ) ;
-        uiDeskManager.AutoConnectAsync ( ).Returns ( Task.FromException ( new InvalidOperationException ( "connect failed" ) ) ) ;
+        uiDeskManager.AutoConnectAsync ( )
+                     .Returns ( Task.FromException ( new InvalidOperationException ( "connect failed" ) ) ) ;
         var sut = new DeskSettingsChangeHandler ( CreateSettingsChanges ( ) ,
                                                   Scheduler.Immediate ,
                                                   uiDeskManager ,
@@ -206,9 +213,9 @@ public sealed class DeskSettingsChangeHandlerTests : IDisposable
     public void Subscribe_CalledRepeatedly_HandlesEachChangeOnlyOnce ( )
     {
         var uiDeskManager = Substitute.For < IUiDeskManager > ( ) ;
-        var refreshCount = 0 ;
+        var refreshCount  = 0 ;
         using var sut = CreateSut ( uiDeskManager ,
-                                    () => refreshCount ++ ) ;
+                                    ( ) => refreshCount ++ ) ;
         sut.Subscribe ( ) ;
         sut.Subscribe ( ) ;
 
@@ -223,9 +230,9 @@ public sealed class DeskSettingsChangeHandlerTests : IDisposable
     public void Dispose_UnsubscribesFromAllChangesAndCanBeCalledRepeatedly ( )
     {
         var uiDeskManager = Substitute.For < IUiDeskManager > ( ) ;
-        var refreshCount = 0 ;
+        var refreshCount  = 0 ;
         var sut = CreateSut ( uiDeskManager ,
-                              () => refreshCount ++ ) ;
+                              ( ) => refreshCount ++ ) ;
         sut.Subscribe ( ) ;
         sut.Dispose ( ) ;
         sut.Dispose ( ) ;

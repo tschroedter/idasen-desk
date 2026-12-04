@@ -44,18 +44,18 @@ public class DeskHotkeyCoordinatorTests
     public async Task Initialize_StandingHotkeyInvokesAction_AndDisposeUnsubscribes ( )
     {
         await using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
-        var       errorManager    = Substitute.For < IErrorManager > ( ) ;
-        var       changes         = new Subject < bool > ( ) ;
-        var       settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
+        var             errorManager    = Substitute.For < IErrorManager > ( ) ;
+        var             changes         = new Subject < bool > ( ) ;
+        var             settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
         settingsChanges.HotkeySettingsChanged.Returns ( changes ) ;
         var hotkeyManager = Substitute.For < IHotkeyManager > ( ) ;
         var dispatcher    = CreateDispatcher ( ) ;
         var actionInvoked = false ;
-        var deskManager   = CreateDeskManager ( () =>
-                                                 {
-                                                     actionInvoked = true ;
-                                                     return Task.CompletedTask ;
-                                                 } ) ;
+        var deskManager = CreateDeskManager ( ( ) =>
+                                              {
+                                                  actionInvoked = true ;
+                                                  return Task.CompletedTask ;
+                                              } ) ;
         var sut = new DeskHotkeyCoordinator ( logger ,
                                               errorManager ,
                                               settingsChanges ,
@@ -83,17 +83,21 @@ public class DeskHotkeyCoordinatorTests
     [ Fact ]
     public async Task Initialize_AllHotkeyEventsInvokeTheirMatchingActions ( )
     {
-        await using var logger = new LoggerConfiguration ( ).CreateLogger ( ) ;
-        var errorManager = Substitute.For < IErrorManager > ( ) ;
-        var changes = new Subject < bool > ( ) ;
-        var settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
+        await using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
+        var             errorManager    = Substitute.For < IErrorManager > ( ) ;
+        var             changes         = new Subject < bool > ( ) ;
+        var             settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
         settingsChanges.HotkeySettingsChanged.Returns ( changes ) ;
-        var hotkeyManager = Substitute.For < IHotkeyManager > ( ) ;
+        var hotkeyManager  = Substitute.For < IHotkeyManager > ( ) ;
         var invokedActions = new List < string > ( ) ;
-        var deskManager = CreateDeskManager ( () => RecordAction ( invokedActions , "standing" ) ,
-                                              () => RecordAction ( invokedActions , "seating" ) ,
-                                              () => RecordAction ( invokedActions , "custom1" ) ,
-                                              () => RecordAction ( invokedActions , "custom2" ) ) ;
+        var deskManager = CreateDeskManager ( ( ) => RecordAction ( invokedActions ,
+                                                                    "standing" ) ,
+                                              ( ) => RecordAction ( invokedActions ,
+                                                                    "seating" ) ,
+                                              ( ) => RecordAction ( invokedActions ,
+                                                                    "custom1" ) ,
+                                              ( ) => RecordAction ( invokedActions ,
+                                                                    "custom2" ) ) ;
         var sut = new DeskHotkeyCoordinator ( logger ,
                                               errorManager ,
                                               settingsChanges ,
@@ -103,17 +107,25 @@ public class DeskHotkeyCoordinatorTests
                                               deskManager ) ;
         sut.Initialize ( ) ;
 
-        RaiseHotkey ( hotkeyManager , "Standing" ) ;
-        RaiseHotkey ( hotkeyManager , "Seating" ) ;
-        RaiseHotkey ( hotkeyManager , "Custom1" ) ;
-        RaiseHotkey ( hotkeyManager , "Custom2" ) ;
+        RaiseHotkey ( hotkeyManager ,
+                      "Standing" ) ;
+        RaiseHotkey ( hotkeyManager ,
+                      "Seating" ) ;
+        RaiseHotkey ( hotkeyManager ,
+                      "Custom1" ) ;
+        RaiseHotkey ( hotkeyManager ,
+                      "Custom2" ) ;
 
-        invokedActions.Should ( ).Equal ( "standing" , "seating" , "custom1" , "custom2" ) ;
+        invokedActions.Should ( ).Equal ( "standing" ,
+                                          "seating" ,
+                                          "custom1" ,
+                                          "custom2" ) ;
         await deskManager.Received ( 1 ).StandAsync ( ) ;
         await deskManager.Received ( 1 ).SitAsync ( ) ;
         await deskManager.Received ( 1 ).Custom1Async ( ) ;
         await deskManager.Received ( 1 ).Custom2Async ( ) ;
-        errorManager.DidNotReceive ( ).PublishForMessage ( Arg.Any < string > ( ) , Arg.Any < string > ( ) ) ;
+        errorManager.DidNotReceive ( ).PublishForMessage ( Arg.Any < string > ( ) ,
+                                                           Arg.Any < string > ( ) ) ;
 
         sut.Dispose ( ) ;
         changes.Dispose ( ) ;
@@ -122,16 +134,17 @@ public class DeskHotkeyCoordinatorTests
     [ Fact ]
     public async Task Initialize_HotkeyActionsFail_PublishesPositionSpecificErrors ( )
     {
-        await using var logger = new LoggerConfiguration ( ).CreateLogger ( ) ;
-        var errorManager = Substitute.For < IErrorManager > ( ) ;
-        var changes = new Subject < bool > ( ) ;
-        var settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
+        await using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
+        var             errorManager    = Substitute.For < IErrorManager > ( ) ;
+        var             changes         = new Subject < bool > ( ) ;
+        var             settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
         settingsChanges.HotkeySettingsChanged.Returns ( changes ) ;
         var hotkeyManager = Substitute.For < IHotkeyManager > ( ) ;
-        var deskManager = CreateDeskManager ( () => Task.FromException ( new InvalidOperationException ( "stand failed" ) ) ,
-                                              () => Task.FromException ( new InvalidOperationException ( "sit failed" ) ) ,
-                                              () => Task.FromException ( new InvalidOperationException ( "custom1 failed" ) ) ,
-                                              () => Task.FromException ( new InvalidOperationException ( "custom2 failed" ) ) ) ;
+        var deskManager =
+            CreateDeskManager ( ( ) => Task.FromException ( new InvalidOperationException ( "stand failed" ) ) ,
+                                ( ) => Task.FromException ( new InvalidOperationException ( "sit failed" ) ) ,
+                                ( ) => Task.FromException ( new InvalidOperationException ( "custom1 failed" ) ) ,
+                                ( ) => Task.FromException ( new InvalidOperationException ( "custom2 failed" ) ) ) ;
         var sut = new DeskHotkeyCoordinator ( logger ,
                                               errorManager ,
                                               settingsChanges ,
@@ -141,10 +154,14 @@ public class DeskHotkeyCoordinatorTests
                                               deskManager ) ;
         sut.Initialize ( ) ;
 
-        RaiseHotkey ( hotkeyManager , "Standing" ) ;
-        RaiseHotkey ( hotkeyManager , "Seating" ) ;
-        RaiseHotkey ( hotkeyManager , "Custom1" ) ;
-        RaiseHotkey ( hotkeyManager , "Custom2" ) ;
+        RaiseHotkey ( hotkeyManager ,
+                      "Standing" ) ;
+        RaiseHotkey ( hotkeyManager ,
+                      "Seating" ) ;
+        RaiseHotkey ( hotkeyManager ,
+                      "Custom1" ) ;
+        RaiseHotkey ( hotkeyManager ,
+                      "Custom2" ) ;
 
         errorManager.Received ( 1 ).PublishForMessage ( "Failed to move desk to standing position: stand failed" ,
                                                         Arg.Any < string > ( ) ) ;
@@ -166,10 +183,10 @@ public class DeskHotkeyCoordinatorTests
     [ Fact ]
     public void Initialize_CanceledHotkeyAction_DoesNotPublishError ( )
     {
-        using var logger = new LoggerConfiguration ( ).CreateLogger ( ) ;
-        var errorManager = Substitute.For < IErrorManager > ( ) ;
-        var changes = new Subject < bool > ( ) ;
-        var settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
+        using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
+        var       errorManager    = Substitute.For < IErrorManager > ( ) ;
+        var       changes         = new Subject < bool > ( ) ;
+        var       settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
         settingsChanges.HotkeySettingsChanged.Returns ( changes ) ;
         var hotkeyManager = Substitute.For < IHotkeyManager > ( ) ;
         var sut = new DeskHotkeyCoordinator ( logger ,
@@ -178,12 +195,16 @@ public class DeskHotkeyCoordinatorTests
                                               hotkeyManager ,
                                               Scheduler.Immediate ,
                                               CreateDispatcher ( ) ,
-                                              CreateDeskManager ( () => Task.FromCanceled ( new CancellationToken ( true ) ) ) ) ;
+                                              CreateDeskManager ( ( ) =>
+                                                                      Task
+                                                                         .FromCanceled ( new CancellationToken ( true ) ) ) ) ;
         sut.Initialize ( ) ;
 
-        RaiseHotkey ( hotkeyManager , "Standing" ) ;
+        RaiseHotkey ( hotkeyManager ,
+                      "Standing" ) ;
 
-        errorManager.DidNotReceive ( ).PublishForMessage ( Arg.Any < string > ( ) , Arg.Any < string > ( ) ) ;
+        errorManager.DidNotReceive ( ).PublishForMessage ( Arg.Any < string > ( ) ,
+                                                           Arg.Any < string > ( ) ) ;
 
         sut.Dispose ( ) ;
         changes.Dispose ( ) ;
@@ -192,13 +213,13 @@ public class DeskHotkeyCoordinatorTests
     [ Fact ]
     public void Initialize_SettingsChangeWithoutDispatcher_DoesNotChangeHotkeyRegistration ( )
     {
-        using var logger = new LoggerConfiguration ( ).CreateLogger ( ) ;
-        var errorManager = Substitute.For < IErrorManager > ( ) ;
-        var changes = new Subject < bool > ( ) ;
-        var settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
+        using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
+        var       errorManager    = Substitute.For < IErrorManager > ( ) ;
+        var       changes         = new Subject < bool > ( ) ;
+        var       settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
         settingsChanges.HotkeySettingsChanged.Returns ( changes ) ;
         var hotkeyManager = Substitute.For < IHotkeyManager > ( ) ;
-        var dispatcher = Substitute.For < IUiDispatcher > ( ) ;
+        var dispatcher    = Substitute.For < IUiDispatcher > ( ) ;
         dispatcher.IsAvailable.Returns ( false ) ;
         var sut = CreateSut ( logger ,
                               errorManager ,
@@ -221,10 +242,10 @@ public class DeskHotkeyCoordinatorTests
     [ Fact ]
     public void Initialize_RegistrationThrows_LogsFailureAndKeepsSettingsStreamAlive ( )
     {
-        using var logger = new InMemoryLogger ( ) ;
-        var errorManager = Substitute.For < IErrorManager > ( ) ;
-        var changes = new Subject < bool > ( ) ;
-        var settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
+        using var logger          = new InMemoryLogger ( ) ;
+        var       errorManager    = Substitute.For < IErrorManager > ( ) ;
+        var       changes         = new Subject < bool > ( ) ;
+        var       settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
         settingsChanges.HotkeySettingsChanged.Returns ( changes ) ;
         var hotkeyManager = Substitute.For < IHotkeyManager > ( ) ;
         hotkeyManager.When ( manager => manager.RegisterGlobalHotkeys ( ) )
@@ -237,7 +258,7 @@ public class DeskHotkeyCoordinatorTests
                               dispatcher ) ;
         sut.Initialize ( ) ;
 
-        var act = () => changes.OnNext ( true ) ;
+        var act = ( ) => changes.OnNext ( true ) ;
         act.Should ( ).NotThrow ( ) ;
 
         logger.Contains ( "Failed to handle hotkey settings change" ).Should ( ).BeTrue ( ) ;
@@ -249,13 +270,13 @@ public class DeskHotkeyCoordinatorTests
     [ Fact ]
     public void Dispose_UnsubscribesFromSettingsChangesAndIsIdempotent ( )
     {
-        using var logger = new LoggerConfiguration ( ).CreateLogger ( ) ;
-        var errorManager = Substitute.For < IErrorManager > ( ) ;
-        var changes = new Subject < bool > ( ) ;
-        var settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
+        using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
+        var       errorManager    = Substitute.For < IErrorManager > ( ) ;
+        var       changes         = new Subject < bool > ( ) ;
+        var       settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
         settingsChanges.HotkeySettingsChanged.Returns ( changes ) ;
         var hotkeyManager = Substitute.For < IHotkeyManager > ( ) ;
-        var dispatcher = CreateDispatcher ( ) ;
+        var dispatcher    = CreateDispatcher ( ) ;
         var sut = CreateSut ( logger ,
                               errorManager ,
                               settingsChanges ,
@@ -273,48 +294,48 @@ public class DeskHotkeyCoordinatorTests
     }
 
     private static Task RecordAction ( List < string > invokedActions ,
-                                       string            action )
+                                       string action )
     {
         invokedActions.Add ( action ) ;
         return Task.CompletedTask ;
     }
 
     private static void RaiseHotkey ( IHotkeyManager hotkeyManager ,
-                                      string          hotkey )
+                                      string hotkey )
     {
         switch ( hotkey )
         {
-            case "Standing":
+            case "Standing" :
                 hotkeyManager.StandingHotkeyPressed += Raise.Event < EventHandler < EventArgs > > ( hotkeyManager ,
                                                                                                     EventArgs.Empty ) ;
                 break ;
-            case "Seating":
+            case "Seating" :
                 hotkeyManager.SeatingHotkeyPressed += Raise.Event < EventHandler < EventArgs > > ( hotkeyManager ,
                                                                                                    EventArgs.Empty ) ;
                 break ;
-            case "Custom1":
+            case "Custom1" :
                 hotkeyManager.Custom1HotkeyPressed += Raise.Event < EventHandler < EventArgs > > ( hotkeyManager ,
                                                                                                    EventArgs.Empty ) ;
                 break ;
-            case "Custom2":
+            case "Custom2" :
                 hotkeyManager.Custom2HotkeyPressed += Raise.Event < EventHandler < EventArgs > > ( hotkeyManager ,
                                                                                                    EventArgs.Empty ) ;
                 break ;
-            default:
+            default :
                 throw new ArgumentOutOfRangeException ( nameof ( hotkey ) ,
                                                         hotkey ,
                                                         "Unknown hotkey." ) ;
         }
     }
 
-    private static IUiDeskManager CreateDeskManager ( Func < Task >? standAsync = null ,
-                                                      Func < Task >? sitAsync = null ,
-                                                      Func < Task >? custom1Async = null ,
-                                                      Func < Task >? custom2Async = null )
+    private static IUiDeskManager CreateDeskManager ( Func < Task > ? standAsync = null ,
+                                                      Func < Task > ? sitAsync = null ,
+                                                      Func < Task > ? custom1Async = null ,
+                                                      Func < Task > ? custom2Async = null )
     {
         var deskManager = Substitute.For < IUiDeskManager > ( ) ;
-        deskManager.StandAsync ( ).Returns ( _ => standAsync?.Invoke ( ) ?? Task.CompletedTask ) ;
-        deskManager.SitAsync ( ).Returns ( _ => sitAsync?.Invoke ( ) ?? Task.CompletedTask ) ;
+        deskManager.StandAsync ( ).Returns ( _ => standAsync?.Invoke ( )     ?? Task.CompletedTask ) ;
+        deskManager.SitAsync ( ).Returns ( _ => sitAsync?.Invoke ( )         ?? Task.CompletedTask ) ;
         deskManager.Custom1Async ( ).Returns ( _ => custom1Async?.Invoke ( ) ?? Task.CompletedTask ) ;
         deskManager.Custom2Async ( ).Returns ( _ => custom2Async?.Invoke ( ) ?? Task.CompletedTask ) ;
         return deskManager ;

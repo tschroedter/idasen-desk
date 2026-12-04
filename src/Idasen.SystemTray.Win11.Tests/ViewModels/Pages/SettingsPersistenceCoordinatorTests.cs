@@ -127,7 +127,9 @@ public sealed class SettingsPersistenceCoordinatorTests : IDisposable
         _visibilityChanges.OnNext ( Visibility.Hidden ) ;
         _propertyChangedSource.NotifyChanged ( ) ;
         _settingsSaved.OnNext ( new Settings { HeightSettings = { LastKnownDeskHeight = 125 } } ) ;
-        _scheduler.AdvanceBy ( TimeSpan.FromMilliseconds ( AppConfiguration.Timeouts.SettingsAutoSaveThrottleMilliseconds + 1 ).Ticks ) ;
+        _scheduler.AdvanceBy ( TimeSpan.FromMilliseconds ( AppConfiguration.Timeouts
+                                                                           .SettingsAutoSaveThrottleMilliseconds + 1 )
+                                       .Ticks ) ;
         await Task.Yield ( ) ;
 
         await _synchronizer.DidNotReceive ( )
@@ -157,8 +159,8 @@ public sealed class SettingsPersistenceCoordinatorTests : IDisposable
         var sut = CreateSut ( ) ;
         sut.Dispose ( ) ;
 
-        var act = () => sut.Start ( _settings ,
-                                    _propertyChangedSource ) ;
+        var act = ( ) => sut.Start ( _settings ,
+                                     _propertyChangedSource ) ;
 
         act.Should ( ).Throw < ObjectDisposedException > ( ) ;
     }
@@ -168,10 +170,10 @@ public sealed class SettingsPersistenceCoordinatorTests : IDisposable
     {
         using var sut = CreateSut ( ) ;
 
-        var nullSettings = () => sut.Start ( null! ,
-                                             _propertyChangedSource ) ;
-        var nullPropertyChangedSource = () => sut.Start ( _settings ,
-                                                          null! ) ;
+        var nullSettings = ( ) => sut.Start ( null! ,
+                                              _propertyChangedSource ) ;
+        var nullPropertyChangedSource = ( ) => sut.Start ( _settings ,
+                                                           null! ) ;
 
         nullSettings.Should ( ).Throw < ArgumentNullException > ( ).WithParameterName ( "settings" ) ;
         nullPropertyChangedSource.Should ( ).Throw < ArgumentNullException > ( )
@@ -189,7 +191,9 @@ public sealed class SettingsPersistenceCoordinatorTests : IDisposable
                     _propertyChangedSource ) ;
 
         _propertyChangedSource.NotifyChanged ( ) ;
-        _scheduler.AdvanceBy ( TimeSpan.FromMilliseconds ( AppConfiguration.Timeouts.SettingsAutoSaveThrottleMilliseconds + 1 ).Ticks ) ;
+        _scheduler.AdvanceBy ( TimeSpan.FromMilliseconds ( AppConfiguration.Timeouts
+                                                                           .SettingsAutoSaveThrottleMilliseconds + 1 )
+                                       .Ticks ) ;
 
         _logger.Contains ( "Failed to auto-save settings" ).Should ( ).BeTrue ( ) ;
         _logger.Contains ( "write failed" ).Should ( ).BeTrue ( ) ;

@@ -101,19 +101,19 @@ public partial class IdasenDeskWindowViewModel : ObservableObject , IAsyncDispos
         _actionCoordinator       = new DeskActionCoordinator ( _uiDeskManager ) ;
 
         _navigationMenu = new DeskNavigationMenu (
-            _settingsManager ,
-            new DeskNavigationMenu.EventHandlers
-            {
-                Sit        = OnClickSitViewItem ,
-                Stand      = OnClickStandViewItem ,
-                Custom1    = OnClickCustom1ViewItem ,
-                Custom2    = OnClickCustom2ViewItem ,
-                Stop       = OnClickStopViewItem ,
-                Connect    = OnClickConnectViewItem ,
-                Disconnect = OnClickDisconnectViewItem ,
-                Close      = OnClickCloseViewItem ,
-                Exit       = OnClickExit
-            } ) ;
+                                                  _settingsManager ,
+                                                  new DeskNavigationMenu.EventHandlers
+                                                  {
+                                                      Sit        = OnClickSitViewItem ,
+                                                      Stand      = OnClickStandViewItem ,
+                                                      Custom1    = OnClickCustom1ViewItem ,
+                                                      Custom2    = OnClickCustom2ViewItem ,
+                                                      Stop       = OnClickStopViewItem ,
+                                                      Connect    = OnClickConnectViewItem ,
+                                                      Disconnect = OnClickDisconnectViewItem ,
+                                                      Close      = OnClickCloseViewItem ,
+                                                      Exit       = OnClickExit
+                                                  } ) ;
 
         _sitViewItem         = _navigationMenu.SitViewItem ;
         _standViewItem       = _navigationMenu.StandViewItem ;

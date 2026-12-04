@@ -126,21 +126,20 @@ public class Notifications : INotifications
                    token ) ;
     }
 
-    protected virtual void Dispose(bool disposing)
+    protected virtual void Dispose ( bool disposing )
     {
-        if (!_disposedValue)
+        if ( ! _disposedValue )
         {
-            if (disposing)
+            if ( disposing )
             {
                 // Dispose managed state (managed objects)
-                _showSubscribe.Dispose();
-                _showSubject.Dispose();
+                _showSubscribe.Dispose ( ) ;
+                _showSubject.Dispose ( ) ;
             }
 
             // Free unmanaged resources (if any) and set large fields to null
 
-            _disposedValue = true;
+            _disposedValue = true ;
         }
     }
-
 }
