@@ -158,10 +158,8 @@ public sealed class GitHubReleaseVersionServiceTests
         versionProvider.GetVersion ( ).Returns ( "v1.2.3" ) ;
         var notifications = Substitute.For < INotifications > ( ) ;
         var handler       = new CountingStubHttpMessageHandler ( ) ;
-        using var httpClient = new HttpClient ( handler )
-        {
-            BaseAddress = new Uri ( "https://api.github.com/" )
-        } ;
+        using var httpClient = new HttpClient ( handler ) ;
+        httpClient.BaseAddress = new Uri ( "https://api.github.com/" ) ;
         var updateAvailableState = Substitute.For < IUpdateAvailableState > ( ) ;
         var firstCheckCompleted  = new TaskCompletionSource ( TaskCreationOptions.RunContinuationsAsynchronously ) ;
         var secondCheckCompleted = new TaskCompletionSource ( TaskCreationOptions.RunContinuationsAsynchronously ) ;

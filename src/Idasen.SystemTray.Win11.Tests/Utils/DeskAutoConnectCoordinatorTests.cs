@@ -15,11 +15,16 @@ public class DeskAutoConnectCoordinatorTests
     [ Fact ]
     public async Task RunAsync_WhenHotkeysEnabled_RegistersBeforeDelayAndConnection ( )
     {
-        var       calls           = new List < string > ( ) ;
-        using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
-        var       settingsManager = Substitute.For < ISettingsManager > ( ) ;
-        var       settings        = new Settings ( ) ;
-        settings.HotkeySettings.GlobalHotkeysEnabled = true ;
+        var             calls           = new List < string > ( ) ;
+        await using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
+        var             settingsManager = Substitute.For < ISettingsManager > ( ) ;
+        var             settings        = new Settings
+        {
+            HotkeySettings =
+            {
+                GlobalHotkeysEnabled = true
+            }
+        } ;
         settingsManager.CurrentSettings.Returns ( settings ) ;
         settingsManager.LoadAsync ( Arg.Any < CancellationToken > ( ) )
                        .Returns ( _ =>
@@ -88,10 +93,15 @@ public class DeskAutoConnectCoordinatorTests
     [ Fact ]
     public async Task RunAsync_WhenHotkeysDisabled_SkipsRegistration ( )
     {
-        using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
-        var       settingsManager = Substitute.For < ISettingsManager > ( ) ;
-        var       settings        = new Settings ( ) ;
-        settings.HotkeySettings.GlobalHotkeysEnabled = false ;
+        await using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
+        var             settingsManager = Substitute.For < ISettingsManager > ( ) ;
+        var             settings        = new Settings
+        {
+            HotkeySettings =
+            {
+                GlobalHotkeysEnabled = false
+            }
+        } ;
         settingsManager.CurrentSettings.Returns ( settings ) ;
         var deskConnectionManager = Substitute.For < IDeskConnectionManager > ( ) ;
         var notificationManager   = Substitute.For < IDeskNotificationManager > ( ) ;

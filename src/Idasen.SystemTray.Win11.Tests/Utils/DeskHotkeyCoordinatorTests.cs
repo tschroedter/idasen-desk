@@ -43,7 +43,7 @@ public class DeskHotkeyCoordinatorTests
     [ Fact ]
     public async Task Initialize_StandingHotkeyInvokesAction_AndDisposeUnsubscribes ( )
     {
-        using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
+        await using var logger          = new LoggerConfiguration ( ).CreateLogger ( ) ;
         var       errorManager    = Substitute.For < IErrorManager > ( ) ;
         var       changes         = new Subject < bool > ( ) ;
         var       settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
@@ -83,7 +83,7 @@ public class DeskHotkeyCoordinatorTests
     [ Fact ]
     public async Task Initialize_AllHotkeyEventsInvokeTheirMatchingActions ( )
     {
-        using var logger = new LoggerConfiguration ( ).CreateLogger ( ) ;
+        await using var logger = new LoggerConfiguration ( ).CreateLogger ( ) ;
         var errorManager = Substitute.For < IErrorManager > ( ) ;
         var changes = new Subject < bool > ( ) ;
         var settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
@@ -122,7 +122,7 @@ public class DeskHotkeyCoordinatorTests
     [ Fact ]
     public async Task Initialize_HotkeyActionsFail_PublishesPositionSpecificErrors ( )
     {
-        using var logger = new LoggerConfiguration ( ).CreateLogger ( ) ;
+        await using var logger = new LoggerConfiguration ( ).CreateLogger ( ) ;
         var errorManager = Substitute.For < IErrorManager > ( ) ;
         var changes = new Subject < bool > ( ) ;
         var settingsChanges = Substitute.For < IObserveSettingsChanges > ( ) ;
