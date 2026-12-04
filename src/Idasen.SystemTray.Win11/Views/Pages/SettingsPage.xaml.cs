@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis ;
+using System.Diagnostics.CodeAnalysis ;
 using System.Windows.Controls ;
 using System.Windows.Controls.Primitives ;
 using System.Windows.Input ;
@@ -36,67 +36,87 @@ public partial class SettingsPage : INavigableView < SettingsViewModel >
     private void OnPreviewMouseWheel ( object sender ,
                                        MouseWheelEventArgs e )
     {
-        // Check if the event originated from or over a ComboBox or its parts
         var elementUnderMouse = Mouse.DirectlyOver as DependencyObject ;
         var originalSource    = e.OriginalSource as DependencyObject ;
 
-        // Guard debug logging and associated popup lookups behind level check
-        if ( _logger.IsEnabled ( LogEventLevel.Debug ) )
-        {
-            // Log element types for debugging
-            _logger.Debug ( "Mouse wheel: ElementUnderMouse={ElementType}, OriginalSource={SourceType}" ,
-                            elementUnderMouse?.GetType ( ).Name ?? "null" ,
-                            originalSource?.GetType ( ).Name    ?? "null" ) ;
+        LogMouseWheelDiagnostics ( elementUnderMouse ,
+                                   originalSource ) ;
 
-            // Check for popup (only for logging purposes)
-            var mousePopup  = FindAssociatedPopup ( elementUnderMouse ) ;
-            var sourcePopup = FindAssociatedPopup ( originalSource ) ;
-
-            if ( mousePopup is not null )
-                _logger.Debug ( "Mouse popup found: PlacementTarget={TargetType}" ,
-                                mousePopup.PlacementTarget?.GetType ( ).Name ?? "null" ) ;
-
-            if ( sourcePopup is not null )
-                _logger.Debug ( "Source popup found: PlacementTarget={TargetType}" ,
-                                sourcePopup.PlacementTarget?.GetType ( ).Name ?? "null" ) ;
-        }
-
-        // Check both the element under mouse and the original source
         var insideComboBox = IsInsideComboBox ( elementUnderMouse ) || IsInsideComboBox ( originalSource ) ;
-
-        if ( _logger.IsEnabled ( LogEventLevel.Debug ) )
-            _logger.Debug ( "InsideComboBox={Inside}" ,
-                            insideComboBox ) ;
+        LogComboBoxState ( insideComboBox ) ;
 
         if ( insideComboBox )
-        {
-            if ( _logger.IsEnabled ( LogEventLevel.Debug ) ) _logger.Debug ( "Returning early - inside ComboBox" ) ;
-            // Let the ComboBox handle its own scrolling
             return ;
-        }
 
-        // Try to scroll the nearest hosting ScrollViewer (e.g., DynamicScrollViewer in Navigation host)
         var hostScrollViewer = FindParentScrollViewer ( this ) ?? MainScrollViewer ;
-        if ( hostScrollViewer is null ) return ;
+        if ( hostScrollViewer is null )
+            return ;
 
-        // Detect whether the wheel event originated over an expander control
-        var overExpander = FindParentOfType < CardExpander > ( originalSource ) is not null ||
-                           FindParentOfType < Expander > ( originalSource ) is not null ;
+        ScrollHost ( hostScrollViewer ,
+                     originalSource ,
+                     e.Delta ) ;
+        e.Handled = true ;
+    }
 
-        // Increase scroll speed when over expander controls
-        var steps = overExpander
+    private void LogMouseWheelDiagnostics ( DependencyObject ? elementUnderMouse ,
+                                            DependencyObject ? originalSource )
+    {
+        if ( ! _logger.IsEnabled ( LogEventLevel.Debug ) )
+            return ;
+
+        _logger.Debug ( "Mouse wheel: ElementUnderMouse={ElementType}, OriginalSource={SourceType}" ,
+                        elementUnderMouse?.GetType ( ).Name ?? "null" ,
+                        originalSource?.GetType ( ).Name    ?? "null" ) ;
+
+        LogPopupPlacementTarget ( FindAssociatedPopup ( elementUnderMouse ) ,
+                                  "Mouse" ) ;
+        LogPopupPlacementTarget ( FindAssociatedPopup ( originalSource ) ,
+                                  "Source" ) ;
+    }
+
+    private void LogPopupPlacementTarget ( Popup ? popup ,
+                                           string  source )
+    {
+        if ( popup is null )
+            return ;
+
+        _logger.Debug ( "{Source} popup found: PlacementTarget={TargetType}" ,
+                        source ,
+                        popup.PlacementTarget?.GetType ( ).Name ?? "null" ) ;
+    }
+
+    private void LogComboBoxState ( bool insideComboBox )
+    {
+        if ( ! _logger.IsEnabled ( LogEventLevel.Debug ) )
+            return ;
+
+        _logger.Debug ( "InsideComboBox={Inside}" ,
+                        insideComboBox ) ;
+
+        if ( insideComboBox )
+            _logger.Debug ( "Returning early - inside ComboBox" ) ;
+    }
+
+    private static void ScrollHost ( ScrollViewer      hostScrollViewer ,
+                                     DependencyObject ? originalSource ,
+                                     int               delta )
+    {
+        var steps = IsOverExpander ( originalSource )
                         ? 3
                         : 1 ;
 
-        var delta = e.Delta ;
         if ( delta > 0 )
             for ( var i = 0 ; i < steps ; i ++ )
                 hostScrollViewer.LineUp ( ) ;
         else if ( delta < 0 )
             for ( var i = 0 ; i < steps ; i ++ )
                 hostScrollViewer.LineDown ( ) ;
+    }
 
-        e.Handled = true ;
+    private static bool IsOverExpander ( DependencyObject ? originalSource )
+    {
+        return FindParentOfType < CardExpander > ( originalSource ) is not null ||
+               FindParentOfType < Expander > ( originalSource ) is not null ;
     }
 
     private static ScrollViewer ? FindParentScrollViewer ( DependencyObject start )
