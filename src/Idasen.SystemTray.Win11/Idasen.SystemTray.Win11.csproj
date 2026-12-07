@@ -44,8 +44,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Autofac" Version="9.3.4" />
-        <PackageReference Include="Autofac.Extensions.DependencyInjection" Version="11.0.2" />
+        <PackageReference Include="Autofac" Version="9.3.5" />
+        <PackageReference Include="Autofac.Extensions.DependencyInjection" Version="11.0.3" />
         <PackageReference Include="AutofacSerilogIntegration" Version="5.0.0" />
         <PackageReference Include="Idasen.Desk.Core" Version="0.1.272" />
         <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications" Version="7.1.3" />
