@@ -11,10 +11,10 @@ public interface IDeskConnectionManager : IDisposable
 
     IBluetoothConnectionMonitor ? ConnectionMonitor { get ; }
 
-    [UsedImplicitly]
-    event EventHandler ?           Connected ;
-    [UsedImplicitly]
-    event EventHandler ?           Disconnected ;
+    [ UsedImplicitly ] event EventHandler ? Connected ;
+
+    [ UsedImplicitly ] event EventHandler ? Disconnected ;
+
     event EventHandler < IDesk > ? DeskReady ;
 
     Task ConnectAsync ( CancellationToken cancellationToken ) ;

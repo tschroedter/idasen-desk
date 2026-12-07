@@ -4,10 +4,10 @@ namespace Idasen.SystemTray.Win11.Interfaces ;
 
 public interface ISettingsStorage
 {
-    ValueTask < Settings > LoadSettingsAsync ( string            settingsFileName ,
+    ValueTask < Settings > LoadSettingsAsync ( string settingsFileName ,
                                                CancellationToken token ) ;
 
-    ValueTask SaveSettingsAsync ( string            settingsFileName ,
-                                  Settings          settings ,
+    ValueTask SaveSettingsAsync ( string settingsFileName ,
+                                  Settings settings ,
                                   CancellationToken token ) ;
 }

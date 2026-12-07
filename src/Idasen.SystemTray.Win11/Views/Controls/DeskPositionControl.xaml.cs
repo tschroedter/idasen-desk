@@ -175,19 +175,22 @@ public partial class DeskPositionControl
                           value ) ;
     }
 
-    private void OnIncreaseClicked ( object sender , RoutedEventArgs e )
+    private void OnIncreaseClicked ( object sender ,
+                                     RoutedEventArgs e )
     {
         if ( PositionValue < Maximum )
             PositionValue ++ ;
     }
 
-    private void OnDecreaseClicked ( object sender , RoutedEventArgs e )
+    private void OnDecreaseClicked ( object sender ,
+                                     RoutedEventArgs e )
     {
         if ( PositionValue > Minimum )
             PositionValue -- ;
     }
 
-    private void OnSliderPreviewKeyDown ( object sender , KeyEventArgs e )
+    private void OnSliderPreviewKeyDown ( object sender ,
+                                          KeyEventArgs e )
     {
         if ( sender is Slider slider )
         {

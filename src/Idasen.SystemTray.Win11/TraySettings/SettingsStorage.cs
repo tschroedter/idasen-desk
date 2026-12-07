@@ -27,7 +27,7 @@ public sealed class SettingsStorage ( IFileSystem fileSystem ) : ISettingsStorag
     private static readonly SemaphoreSlim IoLock = new(1 ,
                                                        1) ;
 
-    public async ValueTask < Settings > LoadSettingsAsync ( string            settingsFileName ,
+    public async ValueTask < Settings > LoadSettingsAsync ( string settingsFileName ,
                                                             CancellationToken token )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace ( settingsFileName ) ;
@@ -76,8 +76,8 @@ public sealed class SettingsStorage ( IFileSystem fileSystem ) : ISettingsStorag
         }
     }
 
-    public async ValueTask SaveSettingsAsync ( string            settingsFileName ,
-                                               Settings          settings ,
+    public async ValueTask SaveSettingsAsync ( string settingsFileName ,
+                                               Settings settings ,
                                                CancellationToken token )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace ( settingsFileName ) ;
@@ -139,8 +139,9 @@ public sealed class SettingsStorage ( IFileSystem fileSystem ) : ISettingsStorag
                     SafeDelete ( tempFile ) ;
 
                     if ( attempt == MaxSaveAttempts )
-                        throw new IOException ( $"Failed to save settings to {settingsFileName} after {MaxSaveAttempts} attempts due to sharing/lock violations." ,
-                                                ioEx ) ;
+                        throw new
+                            IOException ( $"Failed to save settings to {settingsFileName} after {MaxSaveAttempts} attempts due to sharing/lock violations." ,
+                                          ioEx ) ;
 
                     var delay = InitialBackoffMs * ( 1 << ( attempt - 1 ) ) ;
                     await Task.Delay ( delay ,

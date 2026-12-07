@@ -8,10 +8,10 @@ using Serilog ;
 namespace Idasen.SystemTray.Win11.TraySettings ;
 
 public sealed class SettingsManager (
-    ILogger                logger ,
+    ILogger logger ,
     ICommonApplicationData commonApplicationData ,
-    ISettingsStorage       settingsStorage ,
-    IFileSystem            fileSystem )
+    ISettingsStorage settingsStorage ,
+    IFileSystem fileSystem )
     : ISettingsManager , IDisposable
 {
     private readonly Subject < ISettings > _settingsSaved = new( ) ;
@@ -68,7 +68,8 @@ public sealed class SettingsManager (
         }
     }
 
-    public async ValueTask SetLastKnownDeskHeight ( uint heightInCm , CancellationToken token )
+    public async ValueTask SetLastKnownDeskHeight ( uint heightInCm ,
+                                                    CancellationToken token )
     {
         token.ThrowIfCancellationRequested ( ) ;
         CurrentSettings.HeightSettings.LastKnownDeskHeight = heightInCm ;
@@ -116,8 +117,8 @@ public sealed class SettingsManager (
         using var document = JsonDocument.Parse ( settingsJson ) ;
 
         return ! TryGetProperty ( document.RootElement ,
-                                 nameof ( Settings.DeviceSettings ) ,
-                                 out var deviceSettings ) ||
+                                  nameof ( Settings.DeviceSettings ) ,
+                                  out var deviceSettings ) ||
                ! TryGetProperty ( deviceSettings ,
                                   nameof ( DeviceSettings.NotificationsEnabled ) ,
                                   out _ ) ;

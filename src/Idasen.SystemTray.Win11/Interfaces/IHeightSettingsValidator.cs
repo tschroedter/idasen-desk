@@ -12,7 +12,9 @@ public interface IHeightSettingsValidator
     /// <param name="minHeight">The minimum allowed height in centimeters.</param>
     /// <param name="maxHeight">The maximum allowed height in centimeters.</param>
     /// <returns>A validation result containing success status and error messages.</returns>
-    ValidationResult ValidateHeight ( uint height , uint minHeight , uint maxHeight ) ;
+    ValidationResult ValidateHeight ( uint height ,
+                                      uint minHeight ,
+                                      uint maxHeight ) ;
 
     /// <summary>
     ///     Validates that min and max height constraints are valid.
@@ -20,7 +22,8 @@ public interface IHeightSettingsValidator
     /// <param name="minHeight">The minimum height in centimeters.</param>
     /// <param name="maxHeight">The maximum height in centimeters.</param>
     /// <returns>A validation result containing success status and error messages.</returns>
-    ValidationResult ValidateMinMaxConstraints ( uint minHeight , uint maxHeight ) ;
+    ValidationResult ValidateMinMaxConstraints ( uint minHeight ,
+                                                 uint maxHeight ) ;
 
     /// <summary>
     ///     Validates all height settings together for consistency.

@@ -3,5 +3,5 @@
 public interface IDeviceAddressToULongConverter
 {
     ulong  DefaultIfEmpty ( string deviceAddress ) ;
-    string EmptyIfDefault ( ulong  deviceAddress ) ;
+    string EmptyIfDefault ( ulong deviceAddress ) ;
 }

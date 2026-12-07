@@ -3,5 +3,5 @@
 public interface IDoubleToUIntConverter
 {
     uint ConvertToUInt ( double value ,
-                         uint   defaultValue ) ;
+                         uint defaultValue ) ;
 }

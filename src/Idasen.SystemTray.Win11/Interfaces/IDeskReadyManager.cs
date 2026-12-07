@@ -5,6 +5,6 @@ namespace Idasen.SystemTray.Win11.Interfaces ;
 
 public interface IDeskReadyManager : IDisposable
 {
-    void OnDeskReady ( IDesk     desk ) ;
-    void Initialize ( NotifyIcon notifyIcon ) ;    
+    void OnDeskReady ( IDesk desk ) ;
+    void Initialize ( NotifyIcon notifyIcon ) ;
 }

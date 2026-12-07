@@ -6,7 +6,7 @@ namespace Idasen.SystemTray.Win11.Interfaces ;
 
 public interface ITaskbarIconProvider : IDisposable
 {
-    void Initialize ( ILogger      logger ,
-                      IDesk        desk ,
+    void Initialize ( ILogger logger ,
+                      IDesk desk ,
                       NotifyIcon ? notifyIcon ) ;
 }

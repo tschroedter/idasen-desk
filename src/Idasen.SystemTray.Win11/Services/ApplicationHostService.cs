@@ -39,8 +39,8 @@ public class ApplicationHostService ( INavigationWindow navigationWindow ) : IHo
     /// </summary>
     private async Task HandleActivationAsync ( CancellationToken cancellationToken )
     {
-        var           currentWindow     = CurrentWindow ;
-        var           contentRendered   = new TaskCompletionSource ( TaskCreationOptions.RunContinuationsAsynchronously ) ;
+        var          currentWindow = CurrentWindow ;
+        var          contentRendered = new TaskCompletionSource ( TaskCreationOptions.RunContinuationsAsynchronously ) ;
         EventHandler onContentRendered = ( _ , _ ) => contentRendered.TrySetResult ( ) ;
         currentWindow.ContentRendered += onContentRendered ;
 

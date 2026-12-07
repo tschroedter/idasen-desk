@@ -6,7 +6,7 @@ public class DoubleToUIntConverter
     : IDoubleToUIntConverter
 {
     public uint ConvertToUInt ( double value ,
-                                uint   defaultValue )
+                                uint defaultValue )
     {
         return ! TryConvertToUInt ( value ,
                                     out var uintValue )
@@ -14,7 +14,7 @@ public class DoubleToUIntConverter
                    : uintValue ;
     }
 
-    public static bool TryConvertToUInt ( double   value ,
+    public static bool TryConvertToUInt ( double value ,
                                           out uint uintValue )
     {
         try

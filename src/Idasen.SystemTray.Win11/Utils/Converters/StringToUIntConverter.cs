@@ -6,7 +6,7 @@ public class StringToUIntConverter
     : IStringToUIntConverter
 {
     public ulong ConvertStringToUlongOrDefault ( string text ,
-                                                 ulong  defaultValue )
+                                                 ulong defaultValue )
     {
         var isValid = ulong.TryParse ( text ,
                                        out var value ) ;

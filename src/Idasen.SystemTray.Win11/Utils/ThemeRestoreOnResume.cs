@@ -6,8 +6,8 @@ using Serilog ;
 namespace Idasen.SystemTray.Win11.Utils ;
 
 public class ThemeRestoreOnResume (
-    ILogger                        logger ,
-    IPowerEvents                   powerEvents ,
+    ILogger logger ,
+    IPowerEvents powerEvents ,
     IThemeRestoreWithDelayOnResume themeRestoreWithDelay )
     : IDisposable
 {
@@ -45,7 +45,8 @@ public class ThemeRestoreOnResume (
         _disposed = true ;
     }
 
-    private void OnPowerModeChanged ( object ? sender , PowerModeChangedEventArgs e )
+    private void OnPowerModeChanged ( object ? sender ,
+                                      PowerModeChangedEventArgs e )
     {
         logger.Information ( "Power mode changed: {Mode}" ,
                              e.Mode ) ;
@@ -54,14 +55,16 @@ public class ThemeRestoreOnResume (
     }
 
     // Handle display/user preference changes (e.g. when connecting eGPU/monitor)
-    private void OnDisplaySettingsChanged ( object ? sender , EventArgs e )
+    private void OnDisplaySettingsChanged ( object ? sender ,
+                                            EventArgs e )
     {
         logger.Information ( "Display settings changed." ) ;
 
         ReapplyConfiguredThemeWithDelay ( ) ;
     }
 
-    private void OnUserPreferenceChanged ( object ? sender , UserPreferenceChangedEventArgs e )
+    private void OnUserPreferenceChanged ( object ? sender ,
+                                           UserPreferenceChangedEventArgs e )
     {
         // Only react 2 categories likely to affect theme (optional)
         if ( e.Category is UserPreferenceCategory.General or UserPreferenceCategory.Color )

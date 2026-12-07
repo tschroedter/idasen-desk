@@ -51,16 +51,18 @@ public class ExponentialBackoffReconnectStrategyTests : IDisposable
     public async Task ConnectWithRetryAsync_ConcurrentCalls_AreSerialized ( )
     {
         // Arrange
-        var strategy = new ExponentialBackoffReconnectStrategy ( _logger ) ;
+        var strategy               = new ExponentialBackoffReconnectStrategy ( _logger ) ;
         var firstConnectionStarted = new TaskCompletionSource ( TaskCreationOptions.RunContinuationsAsynchronously ) ;
-        var completeFirstConnection = new TaskCompletionSource < bool > ( TaskCreationOptions.RunContinuationsAsynchronously ) ;
+        var completeFirstConnection =
+            new TaskCompletionSource < bool > ( TaskCreationOptions.RunContinuationsAsynchronously ) ;
         var secondActionInvoked = false ;
 
         var firstCall = strategy.ConnectWithRetryAsync (
                                                         async _ =>
                                                         {
                                                             firstConnectionStarted.SetResult ( ) ;
-                                                            return await completeFirstConnection.Task.ConfigureAwait ( false ) ;
+                                                            return await completeFirstConnection.Task
+                                                                                                .ConfigureAwait ( false ) ;
                                                         } ,
                                                         CancellationToken.None ) ;
         await firstConnectionStarted.Task ;
@@ -218,7 +220,7 @@ public class ExponentialBackoffReconnectStrategyTests : IDisposable
     {
         // Act
         Action act = ( ) => _ = new ExponentialBackoffReconnectStrategy ( _logger ,
-                                                                           maxRetries ) ;
+                                                                          maxRetries ) ;
 
         // Assert
         act.Should ( ).Throw < ArgumentOutOfRangeException > ( )
@@ -232,7 +234,7 @@ public class ExponentialBackoffReconnectStrategyTests : IDisposable
     {
         // Act
         Action act = ( ) => _ = new ExponentialBackoffReconnectStrategy ( _logger ,
-                                                                           initialDelayMs : initialDelayMs ) ;
+                                                                          initialDelayMs : initialDelayMs ) ;
 
         // Assert
         act.Should ( ).Throw < ArgumentOutOfRangeException > ( )
@@ -240,17 +242,20 @@ public class ExponentialBackoffReconnectStrategyTests : IDisposable
     }
 
     [ Theory ]
-    [ InlineData ( 0 , 1000 ) ]
-    [ InlineData ( - 1 , 1000 ) ]
-    [ InlineData ( 999 , 1000 ) ]
+    [ InlineData ( 0 ,
+                   1000 ) ]
+    [ InlineData ( - 1 ,
+                   1000 ) ]
+    [ InlineData ( 999 ,
+                   1000 ) ]
     public void Constructor_InvalidMaximumDelay_ThrowsArgumentOutOfRangeException (
         int maxDelayMs ,
         int initialDelayMs )
     {
         // Act
         Action act = ( ) => _ = new ExponentialBackoffReconnectStrategy ( _logger ,
-                                                                           initialDelayMs : initialDelayMs ,
-                                                                           maxDelayMs : maxDelayMs ) ;
+                                                                          initialDelayMs : initialDelayMs ,
+                                                                          maxDelayMs : maxDelayMs ) ;
 
         // Assert
         act.Should ( ).Throw < ArgumentOutOfRangeException > ( )
@@ -264,7 +269,7 @@ public class ExponentialBackoffReconnectStrategyTests : IDisposable
     {
         // Act
         Action act = ( ) => _ = new ExponentialBackoffReconnectStrategy ( _logger ,
-                                                                           backoffMultiplier : backoffMultiplier ) ;
+                                                                          backoffMultiplier : backoffMultiplier ) ;
 
         // Assert
         act.Should ( ).Throw < ArgumentOutOfRangeException > ( )
@@ -276,7 +281,7 @@ public class ExponentialBackoffReconnectStrategyTests : IDisposable
     {
         // Act
         Action act = ( ) => _ = new ExponentialBackoffReconnectStrategy ( _logger ,
-                                                                           backoffMultiplier : double.NaN ) ;
+                                                                          backoffMultiplier : double.NaN ) ;
 
         // Assert
         act.Should ( ).Throw < ArgumentOutOfRangeException > ( )
@@ -421,13 +426,13 @@ public class ExponentialBackoffReconnectStrategyTests : IDisposable
 
     private sealed class ImmediateTimeProvider : TimeProvider
     {
-        public List < TimeSpan > Delays { get ; } = [ ] ;
+        public List < TimeSpan > Delays { get ; } = [] ;
 
         public override ITimer CreateTimer (
             TimerCallback callback ,
-            object?       state ,
-            TimeSpan      dueTime ,
-            TimeSpan      period )
+            object ? state ,
+            TimeSpan dueTime ,
+            TimeSpan period )
         {
             Delays.Add ( dueTime ) ;
             callback ( state ) ;
@@ -437,10 +442,19 @@ public class ExponentialBackoffReconnectStrategyTests : IDisposable
 
     private sealed class ImmediateTimer : ITimer
     {
-        public bool Change ( TimeSpan dueTime , TimeSpan period ) => true ;
+        public bool Change ( TimeSpan dueTime ,
+                             TimeSpan period )
+        {
+            return true ;
+        }
 
-        public void Dispose ( ) { }
+        public void Dispose ( )
+        {
+        }
 
-        public ValueTask DisposeAsync ( ) => ValueTask.CompletedTask ;
+        public ValueTask DisposeAsync ( )
+        {
+            return ValueTask.CompletedTask ;
+        }
     }
 }

@@ -36,7 +36,7 @@ public class ThemeSwitcherTests
                    "other" ,
                    ApplicationTheme.Unknown ) ]
     public void ChangeTheme_AppliesCorrectTheme_WhenThemeIsDifferent ( ApplicationTheme currentTheme ,
-                                                                       string           parameter ,
+                                                                       string parameter ,
                                                                        ApplicationTheme expectedTheme )
     {
         // Arrange
@@ -60,7 +60,8 @@ public class ThemeSwitcherTests
                    ApplicationTheme.HighContrast ) ]
     [ InlineData ( "unknown" ,
                    ApplicationTheme.Unknown ) ]
-    public void ChangeTheme_DoesNotApplyTheme_WhenThemeIsAlreadySet ( string parameter , ApplicationTheme currentTheme )
+    public void ChangeTheme_DoesNotApplyTheme_WhenThemeIsAlreadySet ( string parameter ,
+                                                                      ApplicationTheme currentTheme )
     {
         // Arrange
         var themeManager = Substitute.For < IApplicationThemeManager > ( ) ;

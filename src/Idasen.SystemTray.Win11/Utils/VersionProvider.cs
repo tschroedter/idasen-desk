@@ -4,7 +4,7 @@ using Serilog ;
 namespace Idasen.SystemTray.Win11.Utils ;
 
 public class VersionProvider (
-    ILogger                  logger ,
+    ILogger logger ,
     IAssemblyVersionProvider versionProvider ) : IVersionProvider
 {
     private string ? _cachedVersion ;

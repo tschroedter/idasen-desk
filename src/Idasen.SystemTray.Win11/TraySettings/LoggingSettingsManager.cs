@@ -7,7 +7,7 @@ namespace Idasen.SystemTray.Win11.TraySettings ;
 
 // ReSharper disable once PartialTypeWithSinglePart
 public partial class LoggingSettingsManager (
-    ILogger          logger ,
+    ILogger logger ,
     ISettingsManager settingsManager )
     : ILoggingSettingsManager
 {
@@ -88,7 +88,8 @@ public partial class LoggingSettingsManager (
         }
     }
 
-    public async ValueTask SetLastKnownDeskHeight ( uint heightInCm , CancellationToken token )
+    public async ValueTask SetLastKnownDeskHeight ( uint heightInCm ,
+                                                    CancellationToken token )
     {
         logger.Debug ( "{Component} updating last known desk height: {HeightInCm}" ,
                        nameof ( SettingsManager ) ,

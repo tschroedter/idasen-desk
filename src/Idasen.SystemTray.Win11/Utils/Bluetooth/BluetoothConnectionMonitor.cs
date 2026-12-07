@@ -9,11 +9,11 @@ namespace Idasen.SystemTray.Win11.Utils.Bluetooth ;
 /// </summary>
 public sealed class BluetoothConnectionMonitor : IBluetoothConnectionMonitor
 {
-    private readonly object        _syncRoot = new( ) ;
-    private readonly ILogger       _logger ;
-    private readonly TimeProvider  _timeProvider ;
-    private readonly TimeSpan      _timeout ;
-    private readonly ITimer        _watchdogTimer ;
+    private readonly ILogger      _logger ;
+    private readonly Lock         _syncRoot = new( ) ;
+    private readonly TimeProvider _timeProvider ;
+    private readonly TimeSpan     _timeout ;
+    private readonly ITimer       _watchdogTimer ;
 
     private bool _disposed ;
     private bool _isMonitoring ;
@@ -26,9 +26,9 @@ public sealed class BluetoothConnectionMonitor : IBluetoothConnectionMonitor
     /// <param name="timeout">Timeout before the connection is considered stale.</param>
     /// <param name="timeProvider">Provider for timers and monotonic timestamps.</param>
     public BluetoothConnectionMonitor (
-        ILogger       logger ,
-        TimeSpan      timeout ,
-        TimeProvider? timeProvider = null )
+        ILogger logger ,
+        TimeSpan timeout ,
+        TimeProvider ? timeProvider = null )
     {
         ArgumentNullException.ThrowIfNull ( logger ) ;
 
@@ -36,16 +36,17 @@ public sealed class BluetoothConnectionMonitor : IBluetoothConnectionMonitor
             throw new ArgumentOutOfRangeException ( nameof ( timeout ) ,
                                                     "Timeout must be greater than zero" ) ;
 
-        _logger        = logger ;
-        _timeProvider  = timeProvider ?? TimeProvider.System ;
-        _timeout       = timeout ;
+        _logger       = logger ;
+        _timeProvider = timeProvider ?? TimeProvider.System ;
+        _timeout      = timeout ;
         _watchdogTimer = _timeProvider.CreateTimer ( OnWatchdogTimerElapsed ,
-                                                           null ,
-                                                           Timeout.InfiniteTimeSpan ,
-                                                           Timeout.InfiniteTimeSpan ) ;
+                                                     null ,
+                                                     Timeout.InfiniteTimeSpan ,
+                                                     Timeout.InfiniteTimeSpan ) ;
     }
 
-    public BluetoothConnectionMonitor ( ILogger logger , TimeProvider? timeProvider = null )
+    public BluetoothConnectionMonitor ( ILogger logger ,
+                                        TimeProvider ? timeProvider = null )
         : this ( logger ,
                  TimeSpan.FromSeconds ( 60 ) ,
                  timeProvider )
@@ -57,7 +58,9 @@ public sealed class BluetoothConnectionMonitor : IBluetoothConnectionMonitor
         get
         {
             lock ( _syncRoot )
+            {
                 return _isMonitoring ;
+            }
         }
     }
 
@@ -123,7 +126,7 @@ public sealed class BluetoothConnectionMonitor : IBluetoothConnectionMonitor
             if ( _disposed )
                 return ;
 
-            _disposed      = true ;
+            _disposed     = true ;
             _isMonitoring = false ;
             _watchdogTimer.Dispose ( ) ;
         }
@@ -132,7 +135,7 @@ public sealed class BluetoothConnectionMonitor : IBluetoothConnectionMonitor
                               nameof ( BluetoothConnectionMonitor ) ) ;
     }
 
-    private void OnWatchdogTimerElapsed ( object? state )
+    private void OnWatchdogTimerElapsed ( object ? state )
     {
         lock ( _syncRoot )
         {
@@ -158,7 +161,6 @@ public sealed class BluetoothConnectionMonitor : IBluetoothConnectionMonitor
             return ;
 
         foreach ( var handler in handlers.Cast < EventHandler > ( ) )
-        {
             try
             {
                 handler ( this ,
@@ -169,6 +171,5 @@ public sealed class BluetoothConnectionMonitor : IBluetoothConnectionMonitor
                 _logger.Error ( ex ,
                                 "Error while handling stale connection event" ) ;
             }
-        }
     }
 }

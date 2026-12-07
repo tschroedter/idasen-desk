@@ -8,8 +8,8 @@ namespace Idasen.SystemTray.Win11.Utils ;
 /// </summary>
 [ ExcludeFromCodeCoverage ]
 public class SettingsService (
-    ILoggingSettingsManager  settingsManager ,
-    ISettingsSynchronizer    synchronizer ,
+    ILoggingSettingsManager settingsManager ,
+    ISettingsSynchronizer synchronizer ,
     IHeightSettingsValidator heightValidator )
     : ISettingsService
 {

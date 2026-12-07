@@ -5,7 +5,7 @@ namespace Idasen.SystemTray.Win11.Utils ;
 
 public sealed class UpdateAvailableState : IUpdateAvailableState
 {
-    private readonly BehaviorSubject < bool > _updateAvailableChanged = new ( false ) ;
+    private readonly BehaviorSubject < bool > _updateAvailableChanged = new(false) ;
 
     public bool IsUpdateAvailable { get ; private set ; }
 

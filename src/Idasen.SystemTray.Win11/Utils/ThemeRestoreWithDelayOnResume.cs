@@ -5,8 +5,8 @@ using Wpf.Ui.Appearance ;
 namespace Idasen.SystemTray.Win11.Utils ;
 
 public class ThemeRestoreWithDelayOnResume (
-    ILogger                  logger ,
-    ISettingsManager         settingsManager ,
+    ILogger logger ,
+    ISettingsManager settingsManager ,
     IApplicationThemeManager themeManager ) : IThemeRestoreWithDelayOnResume
 {
     private string ThemeName => settingsManager.CurrentSettings.AppearanceSettings.ThemeName ;

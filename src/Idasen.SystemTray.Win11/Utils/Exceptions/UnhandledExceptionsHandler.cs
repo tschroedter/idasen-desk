@@ -44,7 +44,7 @@ public static class UnhandledExceptionsHandler
 
     private static void TaskSchedulerOnUnobservedTaskException (
         UnobservedTaskExceptionEventArgs args ,
-        ILogger                          log )
+        ILogger log )
     {
         // If the task exception contains the DWM composition-disabled COMException, log and mark observed.
         if ( IsDesktopCompositionDisabledException ( args.Exception ) )
@@ -63,7 +63,7 @@ public static class UnhandledExceptionsHandler
 
     private static void CurrentOnDispatcherUnhandledException (
         DispatcherUnhandledExceptionEventArgs args ,
-        ILogger                               log )
+        ILogger log )
     {
         // If it's the desktop composition disabled COMException, swallow it to avoid app termination.
         if ( IsDesktopCompositionDisabledException ( args.Exception ) )
@@ -83,7 +83,7 @@ public static class UnhandledExceptionsHandler
     }
 
     private static void HandleGeneralException ( DispatcherUnhandledExceptionEventArgs args ,
-                                                 ILogger                               log )
+                                                 ILogger log )
     {
         log.Error ( args.Exception ,
                     "{Message}" ,
@@ -91,7 +91,7 @@ public static class UnhandledExceptionsHandler
     }
 
     private static void HandleBluetoothDisabledException ( DispatcherUnhandledExceptionEventArgs args ,
-                                                           ILogger                               log )
+                                                           ILogger log )
     {
         args.Exception.LogBluetoothStatusException ( log ,
                                                      string.Empty ) ;
@@ -100,7 +100,7 @@ public static class UnhandledExceptionsHandler
     }
 
     private static void CurrentDomainOnUnhandledException ( UnhandledExceptionEventArgs args ,
-                                                            ILogger                     log )
+                                                            ILogger log )
     {
         var exception = args.ExceptionObject as Exception ;
         var terminatingMessage = args.IsTerminating

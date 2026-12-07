@@ -26,8 +26,8 @@ public class StringToUIntConverterTests
 #pragma warning restore xUnit1012
     public void ConvertStringToUlongOrDefault_ShouldReturnExpectedValue (
         string input ,
-        ulong  defaultValue ,
-        ulong  expected )
+        ulong defaultValue ,
+        ulong expected )
     {
         // Act
         var result = CreateSut ( ).ConvertStringToUlongOrDefault ( input ,

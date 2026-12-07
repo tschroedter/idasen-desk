@@ -32,7 +32,8 @@ public class PowerEventsWrapper : IPowerEvents
         _disposed = true ;
     }
 
-    private void SystemEvents_PowerModeChanged ( object ? sender , PowerModeChangedEventArgs e )
+    private void SystemEvents_PowerModeChanged ( object ? sender ,
+                                                 PowerModeChangedEventArgs e )
     {
         PowerModeChanged?.Invoke ( sender ?? this ,
                                    e ) ;
