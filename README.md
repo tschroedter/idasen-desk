@@ -1,12 +1,12 @@
 # Ikea Idasen Desk - Windows Controller
 
 [![Build and Test (Draft Release)](https://github.com/tschroedter/idasen-desk/actions/workflows/dotnet-ci.yml/badge.svg)](https://github.com/tschroedter/idasen-desk/actions/workflows/dotnet-ci.yml)
-[![CodeQL](https://github.com/tschroedter/idasen-desk/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/tschroedter/idasen-desk/actions/workflows/github-code-scanning/codeql/badge.svg)
+[![CodeQL](https://github.com/tschroedter/idasen-desk/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/tschroedter/idasen-desk/actions/workflows/github-code-scanning/cod[...]
 [![SonarCloud Analysis](https://github.com/tschroedter/idasen-desk/actions/workflows/sonarcloud.yml/badge.svg)](https://github.com/tschroedter/idasen-desk/actions/workflows/sonarcloud.yml)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=tschroedter_idasen-desk&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=tschroedter_idasen-desk)
 [![Dependabot Status](https://img.shields.io/badge/Dependabot-enabled-success?logo=dependabot)](https://github.com/tschroedter/idasen-desk/network/updates)
 
-A Windows 10/11 desktop application for controlling [Ikea's Idasen standing desk](https://www.ikea.com/au/en/p/idasen-desk-sit-stand-black-dark-grey-s29280991/) via Bluetooth LE. The app runs unobtrusively in the Windows system tray.
+A Windows 10/11 desktop application for controlling [Ikea's Idasen standing desk](https://www.ikea.com/au/en/p/idasen-desk-sit-stand-black-dark-grey-s29280991/) via Bluetooth LE. The app runs unobtr[...]
 
 > 📚 **[Visit the Wiki](https://github.com/tschroedter/idasen-desk/wiki)** for comprehensive documentation, guides, and troubleshooting.
 
@@ -46,7 +46,8 @@ A special thank you to all the amazing people who test this application and prov
 
 ### Latest published release
 
-- **v0.1.540**: Added an update check at startup and every 24 hours. The app notifies users when a new version is available.
+- **[v0.1.576](https://github.com/tschroedter/idasen-desk/releases/tag/v0.1.576)** — Updated NuGet packages and reduced technical debt.
+  - [Download `Idasen-SystemTray-0.1.576-win-x64.exe`](https://github.com/tschroedter/idasen-desk/releases/download/v0.1.576/Idasen-SystemTray-0.1.576-win-x64.exe)
 - See [CHANGELOG.md](CHANGELOG.md) for complete release history and details.
 
 [View full changelog](CHANGELOG.md)
