@@ -46,8 +46,8 @@ A special thank you to all the amazing people who test this application and prov
 
 ### Latest published release
 
-- **[v0.1.576](https://github.com/tschroedter/idasen-desk/releases/tag/v0.1.576)** — Updated NuGet packages and reduced technical debt.
-  - [Download `Idasen-SystemTray-0.1.576-win-x64.exe`](https://github.com/tschroedter/idasen-desk/releases/download/v0.1.576/Idasen-SystemTray-0.1.576-win-x64.exe)
+- **[v0.1.594](https://github.com/tschroedter/idasen-desk/releases/tag/v0.1.594)** — Updated NuGet packages.
+  - [Download `Idasen-SystemTray-0.1.594-win-x64.exe`](https://github.com/tschroedter/idasen-desk/releases/download/v0.1.594/Idasen-SystemTray-0.1.594-win-x64.exe)
 - See [CHANGELOG.md](CHANGELOG.md) for complete release history and details.
 
 [View full changelog](CHANGELOG.md)
