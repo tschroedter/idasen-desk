@@ -2,38 +2,47 @@ name-template: 'v$RESOLVED_VERSION'
 tag-template: 'v$RESOLVED_VERSION'
 categories:
   - title: '🚀 Features'
-    labels:
-      - 'feature'
-      - 'enhancement'
+    semver-increment: minor
+    when:
+      labels:
+        - 'feature'
+        - 'enhancement'
   - title: '🐛 Bug Fixes'
-    labels:
-      - 'fix'
-      - 'bugfix'
-      - 'bug'
+    when:
+      labels:
+        - 'fix'
+        - 'bugfix'
+        - 'bug'
   - title: '🧰 Maintenance'
-    labels:
-      - 'chore'
-      - 'maintenance'
+    when:
+      labels:
+        - 'chore'
+        - 'maintenance'
   - title: '📚 Documentation'
-    labels:
-      - 'documentation'
-      - 'docs'
+    when:
+      labels:
+        - 'documentation'
+        - 'docs'
   - title: '🔒 Security'
-    labels:
-      - 'security'
-change-template: '- $TITLE @$AUTHOR (#$NUMBER)'
+    when:
+      labels:
+        - 'security'
+  - type: 'version-resolver'
+    semver-increment: major
+    when:
+      label: 'major'
+  - type: 'version-resolver'
+    semver-increment: minor
+    when:
+      label: 'minor'
+  - type: 'version-resolver'
+    semver-increment: patch
+    when:
+      label: 'patch'
+  - type: 'version-resolver'
+    semver-increment: patch
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS'
 change-title-escapes: '\<*_&' # You can add # and @ to disable mentions, and add ` to disable code blocks.
-version-resolver:
-  major:
-    labels:
-      - 'major'
-  minor:
-    labels:
-      - 'minor'
-  patch:
-    labels:
-      - 'patch'
-  default: patch
 template: |
   ## Changes
 
